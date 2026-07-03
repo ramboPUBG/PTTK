@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Package, MapPin, Phone, CreditCard, ChevronDown, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
 import api from "@/services/api";
 import { Button } from "@/components/ui/Button";
 
@@ -62,9 +63,10 @@ export default function SellerOrdersPage() {
       }
       // Reload orders to reflect changes
       await fetchOrders();
+      toast.success("Cập nhật trạng thái thành công!");
     } catch (error) {
       console.error("Lỗi cập nhật trạng thái:", error);
-      alert("Cập nhật thất bại. Vui lòng thử lại.");
+      toast.error("Cập nhật thất bại. Vui lòng thử lại.");
     } finally {
       setUpdating(null);
     }

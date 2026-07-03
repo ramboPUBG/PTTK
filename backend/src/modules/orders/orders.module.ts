@@ -6,6 +6,8 @@ import { Order, OrderSchema } from './schemas/order.schema';
 import { Book, BookSchema } from '../books/schemas/book.schema';
 import { WalletModule } from '../wallet/wallet.module';
 import { PaymentModule } from '../payment/payment.module';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { VouchersModule } from '../vouchers/vouchers.module';
 
 @Module({
   imports: [
@@ -15,6 +17,8 @@ import { PaymentModule } from '../payment/payment.module';
     ]),
     WalletModule,
     PaymentModule,
+    NotificationsModule,
+    VouchersModule,
   ],
   controllers: [OrdersController],
   providers: [OrdersService],

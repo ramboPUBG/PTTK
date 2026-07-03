@@ -60,6 +60,10 @@ export class CreateOrderGroupDto {
   @IsNumber()
   @Min(0)
   totalAmount: number;
+
+  @IsOptional()
+  @IsString()
+  voucherCode?: string;
 }
 
 export class CreateOrderDto {

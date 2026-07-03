@@ -14,7 +14,7 @@ interface Review {
   comment: string;
   images: string[];
   createdAt: string;
-  userId: {
+  buyerId?: {
     _id: string;
     fullName: string;
     avatar?: string;
@@ -66,7 +66,7 @@ export function ReviewsSection({ bookId }: { bookId: string }) {
     totalReviews > 0
       ? (reviews.reduce((sum, review) => sum + review.rating, 0) / totalReviews).toFixed(1)
       : "0.0";
-  const hasReviewed = Boolean(user?._id && reviews.some((review) => review.userId._id === user._id));
+  const hasReviewed = Boolean(user?._id && reviews.some((review) => review.buyerId?._id === user._id));
 
   const ratingCounts = [0, 0, 0, 0, 0];
   reviews.forEach((review) => {
@@ -226,8 +226,8 @@ export function ReviewsSection({ bookId }: { bookId: string }) {
                 <div className="flex items-start gap-3">
                   <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full border border-border bg-primary/5">
                     <Image
-                      src={review.userId.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${review.userId._id}`}
-                      alt={review.userId.fullName}
+                      src={review.buyerId?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${review.buyerId?._id || review._id}`}
+                      alt={review.buyerId?.fullName || "Người dùng"}
                       fill
                       sizes="40px"
                       className="object-cover"
@@ -236,7 +236,7 @@ export function ReviewsSection({ bookId }: { bookId: string }) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-center justify-between gap-3">
-                      <h4 className="truncate text-sm font-bold text-foreground">{review.userId.fullName}</h4>
+                      <h4 className="truncate text-sm font-bold text-foreground">{review.buyerId?.fullName || "Người dùng"}</h4>
                       <span className="text-xs text-muted-foreground">
                         {new Date(review.createdAt).toLocaleDateString("vi-VN")}
                       </span>

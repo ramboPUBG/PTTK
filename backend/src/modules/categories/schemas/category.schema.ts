@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
 
 export type CategoryDocument = Category & Document;
 
@@ -19,7 +19,7 @@ export class Category {
   @Prop({ default: '' })
   icon: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'Category', default: null })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null })
   parentId: Types.ObjectId | null;
 
   @Prop({ default: 0 })

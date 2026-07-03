@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { CreateConversationDto } from './dto/chat.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -33,7 +41,11 @@ export class ChatController {
     @Query('limit') limit?: number,
     @Query('skip') skip?: number,
   ) {
-    const messages = await this.chatService.getMessages(conversationId, limit, skip);
+    const messages = await this.chatService.getMessages(
+      conversationId,
+      limit,
+      skip,
+    );
     return { success: true, data: messages };
   }
 }

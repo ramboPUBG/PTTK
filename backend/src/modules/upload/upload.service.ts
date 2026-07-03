@@ -1,6 +1,8 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
+import * as fs from 'fs';
+import * as path from 'path';
 
 export interface CloudinaryResponse {
   url: string;
@@ -13,11 +15,27 @@ export class UploadService {
     file: Express.Multer.File,
     folder: string = 'sachcu',
   ): Promise<CloudinaryResponse> {
-    // Return mock URL if Cloudinary is not configured
-    if (!process.env.CLOUDINARY_API_KEY || process.env.CLOUDINARY_API_KEY === 'your-api-key') {
+    // Return local URL if Cloudinary is not configured
+    if (
+      !process.env.CLOUDINARY_API_KEY ||
+      process.env.CLOUDINARY_API_KEY === 'your-api-key'
+    ) {
+      const uniqueId = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const ext = path.extname(file.originalname);
+      const filename = `${uniqueId}${ext}`;
+      const uploadDir = path.join(process.cwd(), 'uploads');
+      
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      
+      const filePath = path.join(uploadDir, filename);
+      fs.writeFileSync(filePath, file.buffer);
+      
+      const port = process.env.PORT || 3001;
       return {
-        url: `https://placehold.co/600x400?text=Mock+Image+${Date.now()}`,
-        publicId: `mock-id-${Date.now()}`
+        url: `http://localhost:${port}/uploads/${filename}`,
+        publicId: filename,
       };
     }
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { LayoutDashboard, Book, ShoppingBag, Star, Settings, Menu, X, MessageCircle, Wallet, LogOut } from "lucide-react";
+import { LayoutDashboard, Book, ShoppingBag, Star, Settings, Menu, X, MessageCircle, Wallet, LogOut, Tag } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function SellerLayout({ children }: { children: React.ReactNode }) {
@@ -36,6 +36,7 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
     { name: "Tin nhắn", href: "/seller/chat", icon: MessageCircle },
     { name: "Quản lý sách", href: "/seller/books", icon: Book },
     { name: "Đơn hàng", href: "/seller/orders", icon: ShoppingBag },
+    { name: "Khuyến mãi", href: "/seller/vouchers", icon: Tag },
     { name: "Đánh giá", href: "/seller/reviews", icon: Star },
     { name: "Ví & Rút tiền", href: "/seller/wallet", icon: Wallet },
     { name: "Cài đặt shop", href: "/seller/settings", icon: Settings },
@@ -46,7 +47,7 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
       {/* Sidebar - Desktop */}
       <aside className="hidden md:flex w-64 flex-col bg-white border-r border-border fixed h-full z-10 shadow-sm">
         <div className="p-6 border-b border-border flex items-center justify-center">
-          <Link href="/" className="text-2xl font-bold text-primary">SachCu Seller</Link>
+          <Link href="/" className="text-2xl font-bold text-primary">Sách cũ Seller</Link>
         </div>
         
         <div className="flex-1 py-6 flex flex-col gap-2 px-4 overflow-y-auto">
@@ -101,7 +102,7 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
             onClick={e => e.stopPropagation()}
           >
             <div className="p-6 border-b border-border flex items-center justify-between">
-              <Link href="/" className="text-xl font-bold text-primary">SachCu Seller</Link>
+              <Link href="/" className="text-xl font-bold text-primary">Sách cũ Seller</Link>
               <button onClick={() => setIsMobileMenuOpen(false)} className="text-muted-foreground">
                 <X className="w-6 h-6" />
               </button>

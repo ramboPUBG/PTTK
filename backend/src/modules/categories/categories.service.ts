@@ -44,7 +44,7 @@ export class CategoriesService {
       .sort({ order: 1, name: 1 })
       .lean<CategoryLean[]>();
 
-    const categoryIds = categories.map((cat) => cat._id);
+    const categoryIds = categories.map((cat) => new Types.ObjectId(cat._id.toString()));
     const counts = await this.bookModel.aggregate<CategoryCount>([
       {
         $match: {
@@ -120,7 +120,7 @@ export class CategoriesService {
       .sort({ order: 1 })
       .lean<CategoryLean[]>();
 
-    const categoryIds = categories.map((cat) => cat._id);
+    const categoryIds = categories.map((cat) => new Types.ObjectId(cat._id.toString()));
     const counts = await this.bookModel.aggregate<CategoryCount>([
       {
         $match: {

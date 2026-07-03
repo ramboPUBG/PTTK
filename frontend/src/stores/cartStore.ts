@@ -4,14 +4,14 @@ import api from '@/services/api';
 import { Book } from '@/types';
 import { User } from './authStore';
 
-interface CartItem {
+export interface CartItem {
   _id: string; // the cart item id
   bookId: Book; // the actual book object with details
   quantity: number;
   selected?: boolean;
 }
 
-interface CartSellerGroup {
+export interface CartSellerGroup {
   sellerId: Pick<User, '_id' | 'fullName'> | null;
   items: CartItem[];
 }
@@ -31,6 +31,7 @@ interface CartState {
   addItem: (bookId: string, quantity?: number) => Promise<void>;
   updateItemQuantity: (itemId: string, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
+  removeItems: (itemIds: string[]) => Promise<void>;
   toggleItemSelection: (itemId: string, selected: boolean) => void;
   clearCart: () => void;
 }
@@ -46,7 +47,18 @@ export const useCartStore = create<CartState>()(
         set({ isLoading: true });
         try {
           const res = await api.get('/cart') as CartResponse;
-          const itemsData: CartSellerGroup[] = res.data?.itemsGroups || res.itemsGroups || [];
+          const previousSelection = new Map(
+            get().items.flatMap((group) =>
+              group.items.map((item) => [item._id, item.selected] as const)
+            )
+          );
+          const itemsData: CartSellerGroup[] = (res.data?.itemsGroups || res.itemsGroups || []).map((group) => ({
+            ...group,
+            items: group.items.map((item) => ({
+              ...item,
+              selected: previousSelection.get(item._id) ?? true,
+            })),
+          }));
           const count = itemsData.reduce((acc, group) => acc + group.items.reduce((sum, item) => sum + item.quantity, 0), 0);
           set({ items: itemsData, itemCount: count, isLoading: false });
         } catch (error) {
@@ -80,6 +92,15 @@ export const useCartStore = create<CartState>()(
           await get().fetchCart();
         } catch (error) {
           console.error("Failed to remove cart item", error);
+        }
+      },
+
+      removeItems: async (itemIds: string[]) => {
+        try {
+          await Promise.all(itemIds.map((itemId) => api.delete('/cart/items/' + itemId)));
+          await get().fetchCart();
+        } catch (error) {
+          console.error("Failed to remove cart items", error);
         }
       },
       

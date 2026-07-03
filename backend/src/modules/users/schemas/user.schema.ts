@@ -102,7 +102,6 @@ export class User {
 export const UserSchema = SchemaFactory.createForClass(User);
 
 // Indexes (email unique index is defined on @Prop)
-UserSchema.index({ phone: 1 }, { sparse: true });
 UserSchema.index({ role: 1 });
 UserSchema.index({ status: 1 });
 UserSchema.index({ googleId: 1 });

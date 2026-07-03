@@ -33,13 +33,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   async handleConnection(client: Socket) {
     try {
-      const token = client.handshake.auth?.token || client.handshake.headers?.authorization?.split(' ')[1];
+      const token =
+        client.handshake.auth?.token ||
+        client.handshake.headers?.authorization?.split(' ')[1];
       if (!token) {
         client.disconnect();
         return;
       }
 
-      const secret = this.configService.get<string>('JWT_ACCESS_SECRET') || 'secret';
+      const secret =
+        this.configService.get<string>('JWT_ACCESS_SECRET') || 'secret';
       const payload = this.jwtService.verify(token, { secret });
       const userId = payload.sub;
 
@@ -75,11 +78,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       );
 
       // Find the conversation to get the other participant
-      const conversation = await this.chatService.getConversationById(dto.conversationId);
+      const conversation = await this.chatService.getConversationById(
+        dto.conversationId,
+      );
       if (!conversation) return;
 
-      const participants = conversation.participants.map(p => p.toString());
-      
+      const participants = conversation.participants.map((p) => p.toString());
+
       // Broadcast to all participants' personal rooms
       for (const participantId of participants) {
         this.server.to(participantId).emit('newMessage', message);

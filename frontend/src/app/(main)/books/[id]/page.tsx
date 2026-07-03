@@ -94,7 +94,7 @@ export default function BookDetailPage({ params }: { params: Promise<{ id: strin
           <div className="lg:col-span-4 flex flex-col gap-6">
             <div className="bg-white p-5 rounded-2xl border border-border">
               <div className="flex items-center gap-4 mb-4">
-                <div className="relative w-16 h-16 rounded-full overflow-hidden border border-border bg-muted">
+                <Link href={`/shop/${book.sellerId?._id}`} className="relative w-16 h-16 rounded-full overflow-hidden border border-border bg-muted shrink-0 hover:opacity-80 transition-opacity">
                   <Image
                     src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${book.sellerId?._id || book.sellerId?.fullName || "seller"}`}
                     alt={book.sellerId?.fullName || "Người bán"}
@@ -103,9 +103,11 @@ export default function BookDetailPage({ params }: { params: Promise<{ id: strin
                     className="object-cover"
                     unoptimized
                   />
-                </div>
+                </Link>
                 <div>
-                  <h3 className="font-bold text-foreground line-clamp-1">{book.sellerId?.fullName || "Người bán"}</h3>
+                  <Link href={`/shop/${book.sellerId?._id}`}>
+                    <h3 className="font-bold text-foreground line-clamp-1 hover:text-primary transition-colors cursor-pointer">{book.sellerId?.fullName || "Người bán"}</h3>
+                  </Link>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -116,12 +118,18 @@ export default function BookDetailPage({ params }: { params: Promise<{ id: strin
                 >
                   💬 Chat ngay
                 </Button>
-                <Button variant="outline" className="flex-1 w-full text-xs border-primary text-primary hover:bg-primary/5">🏪 Xem shop</Button>
+                <Button 
+                  variant="outline" 
+                  className="flex-1 w-full text-xs border-primary text-primary hover:bg-primary/5"
+                  onClick={() => router.push(`/shop/${book.sellerId?._id}`)}
+                >
+                  🏪 Xem shop
+                </Button>
               </div>
             </div>
             
             <div className="bg-white p-5 rounded-2xl border border-border">
-              <h3 className="font-bold text-foreground mb-4">Cam kết từ SachCu</h3>
+              <h3 className="font-bold text-foreground mb-4">Cam kết từ Sách cũ</h3>
               <ul className="flex flex-col gap-4 text-sm text-muted-foreground">
                 <li className="flex items-start gap-3">
                   <div className="text-green-500 mt-0.5">✅</div>

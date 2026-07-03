@@ -10,6 +10,7 @@ interface BookCardProps {
   price: number;
   originalPrice?: number;
   condition: string;
+  quantity?: number;
   imageUrl: string;
   sellerName: string;
 }
@@ -21,12 +22,14 @@ export function BookCard({
   price,
   originalPrice,
   condition,
+  quantity = 0,
   imageUrl,
   sellerName,
 }: BookCardProps) {
   const discount = originalPrice
     ? Math.round((1 - price / originalPrice) * 100)
     : 0;
+  const isOutOfStock = quantity <= 0;
 
   return (
     <Link href={`/books/${id}`} className="group relative bg-white rounded-xl border border-border overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col h-full">
@@ -68,7 +71,10 @@ export function BookCard({
         <h3 className="font-semibold text-foreground line-clamp-2 mb-1 group-hover:text-primary transition-colors" title={title}>
           {title}
         </h3>
-        <p className="text-sm text-muted-foreground line-clamp-1 mb-3">{author}</p>
+        <p className="text-sm text-muted-foreground line-clamp-1 mb-2">{author}</p>
+        <div className={`mb-3 text-xs font-medium ${isOutOfStock ? "text-red-500" : "text-green-600"}`}>
+          {isOutOfStock ? "Hết hàng" : `Còn ${quantity} cuốn`}
+        </div>
         
         <div className="mt-auto">
           <div className="flex items-end gap-2 mb-2">

@@ -1,28 +1,40 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Conversation, ConversationDocument } from './schemas/conversation.schema';
+import {
+  Conversation,
+  ConversationDocument,
+} from './schemas/conversation.schema';
 import { Message, MessageDocument } from './schemas/message.schema';
 
 @Injectable()
 export class ChatService {
   constructor(
-    @InjectModel(Conversation.name) private conversationModel: Model<ConversationDocument>,
+    @InjectModel(Conversation.name)
+    private conversationModel: Model<ConversationDocument>,
     @InjectModel(Message.name) private messageModel: Model<MessageDocument>,
   ) {}
 
   async findOrCreateConversation(userId: string, participantId: string) {
-    let conversation = await this.conversationModel.findOne({
-      participants: { 
-        $all: [new Types.ObjectId(userId), new Types.ObjectId(participantId)] 
-      }
-    }).populate('participants', 'fullName avatar');
+    let conversation = await this.conversationModel
+      .findOne({
+        participants: {
+          $all: [new Types.ObjectId(userId), new Types.ObjectId(participantId)],
+        },
+      })
+      .populate('participants', 'fullName avatar');
 
     if (!conversation) {
       conversation = await this.conversationModel.create({
-        participants: [new Types.ObjectId(userId), new Types.ObjectId(participantId)],
+        participants: [
+          new Types.ObjectId(userId),
+          new Types.ObjectId(participantId),
+        ],
       });
-      conversation = await conversation.populate('participants', 'fullName avatar');
+      conversation = await conversation.populate(
+        'participants',
+        'fullName avatar',
+      );
     }
 
     return conversation;
@@ -56,13 +68,10 @@ export class ChatService {
       content,
     });
 
-    await this.conversationModel.findByIdAndUpdate(
-      conversationId,
-      {
-        lastMessage: content,
-        lastMessageAt: new Date(),
-      }
-    );
+    await this.conversationModel.findByIdAndUpdate(conversationId, {
+      lastMessage: content,
+      lastMessageAt: new Date(),
+    });
 
     return message;
   }

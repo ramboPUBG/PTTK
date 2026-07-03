@@ -20,6 +20,9 @@ import { StatisticsModule } from './modules/statistics/statistics.module';
 import { WalletModule } from './modules/wallet/wallet.module';
 import { WithdrawalModule } from './modules/withdrawal/withdrawal.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
+import { MailModule } from './modules/mail/mail.module';
 
 @Module({
   imports: [
@@ -46,6 +49,12 @@ import { PaymentModule } from './modules/payment/payment.module';
       },
     ]),
 
+    // Static files
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+    }),
+
     // Feature modules
     AuthModule,
     UsersModule,
@@ -65,6 +74,7 @@ import { PaymentModule } from './modules/payment/payment.module';
     WalletModule,
     WithdrawalModule,
     PaymentModule,
+    MailModule,
   ],
 })
 export class AppModule {}

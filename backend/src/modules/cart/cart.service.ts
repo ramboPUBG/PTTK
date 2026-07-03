@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Cart, CartDocument } from './schemas/cart.schema';
@@ -6,9 +10,7 @@ import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto';
 
 @Injectable()
 export class CartService {
-  constructor(
-    @InjectModel(Cart.name) private cartModel: Model<CartDocument>,
-  ) {}
+  constructor(@InjectModel(Cart.name) private cartModel: Model<CartDocument>) {}
 
   async getCart(userId: string) {
     let cart = await this.cartModel
@@ -65,7 +67,9 @@ export class CartService {
   async addItem(userId: string, addToCartDto: AddToCartDto) {
     const { bookId, quantity } = addToCartDto;
 
-    let cart = await this.cartModel.findOne({ userId: new Types.ObjectId(userId) });
+    let cart = await this.cartModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
 
     if (!cart) {
       cart = new this.cartModel({
@@ -84,15 +88,21 @@ export class CartService {
       cart.items.push({
         bookId: new Types.ObjectId(bookId),
         quantity: quantity || 1,
-      } as any);
+      });
     }
 
     await cart.save();
     return this.getCart(userId);
   }
 
-  async updateItemQuantity(userId: string, itemId: string, updateDto: UpdateCartItemDto) {
-    const cart = await this.cartModel.findOne({ userId: new Types.ObjectId(userId) });
+  async updateItemQuantity(
+    userId: string,
+    itemId: string,
+    updateDto: UpdateCartItemDto,
+  ) {
+    const cart = await this.cartModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
 
     if (!cart) {
       throw new NotFoundException('Cart not found');
@@ -111,20 +121,26 @@ export class CartService {
   }
 
   async removeItem(userId: string, itemId: string) {
-    const cart = await this.cartModel.findOne({ userId: new Types.ObjectId(userId) });
+    const cart = await this.cartModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
 
     if (!cart) {
       throw new NotFoundException('Cart not found');
     }
 
-    cart.items = cart.items.filter((item: any) => item._id.toString() !== itemId) as any;
+    cart.items = cart.items.filter(
+      (item: any) => item._id.toString() !== itemId,
+    );
     await cart.save();
 
     return { success: true };
   }
 
   async clearCart(userId: string) {
-    const cart = await this.cartModel.findOne({ userId: new Types.ObjectId(userId) });
+    const cart = await this.cartModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
 
     if (cart) {
       cart.items = [];

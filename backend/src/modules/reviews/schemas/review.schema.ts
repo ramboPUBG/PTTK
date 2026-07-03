@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
 
 export type ReviewDocument = Review & Document;
 
@@ -7,13 +7,13 @@ export type ReviewDocument = Review & Document;
 export class Review {
   _id: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Book', required: true, index: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true, index: true })
   bookId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true })
   buyerId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Order', required: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Order', required: true })
   orderId: Types.ObjectId;
 
   @Prop({ required: true, min: 1, max: 5 })

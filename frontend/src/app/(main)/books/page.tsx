@@ -17,6 +17,12 @@ function BooksContent() {
   const { data: categoriesResult } = useFetch<ApiResponse<Category[]>>('/categories');
   const categories = categoriesResult?.data || [];
   
+  const { data: authorsResult } = useFetch<{ success: boolean, data: string[] }>('/books/authors');
+  const authorsList = authorsResult?.data || [];
+  
+  const { data: publishersResult } = useFetch<{ success: boolean, data: string[] }>('/books/publishers');
+  const publishersList = publishersResult?.data || [];
+  
   const qParam = searchParams.get("q") || "";
   const categoryParam = searchParams.get("category") || "";
   const conditionParam = searchParams.get("condition") || "";
@@ -26,6 +32,13 @@ function BooksContent() {
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "");
   const [author, setAuthor] = useState(searchParams.get("author") || "");
   const [publisher, setPublisher] = useState(searchParams.get("publisher") || "");
+
+  useEffect(() => {
+    setMinPrice(searchParams.get("minPrice") || "");
+    setMaxPrice(searchParams.get("maxPrice") || "");
+    setAuthor(searchParams.get("author") || "");
+    setPublisher(searchParams.get("publisher") || "");
+  }, [searchParams]);
 
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
@@ -151,27 +164,35 @@ function BooksContent() {
                 <span>🔍</span> Lọc Nâng Cao
               </h3>
               
-              <div className="space-y-4">
+              <form onSubmit={(e) => { e.preventDefault(); handleApplyAdvancedFilters(); }} className="space-y-4">
                 <div>
                   <label className="text-xs font-medium text-muted-foreground mb-1 block">Tác giả</label>
                   <input 
                     type="text" 
+                    list="authors-list"
                     placeholder="VD: Nam Cao" 
                     className="w-full h-9 px-3 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                   />
+                  <datalist id="authors-list">
+                    {authorsList.map((a, i) => <option key={i} value={a} />)}
+                  </datalist>
                 </div>
                 
                 <div>
                   <label className="text-xs font-medium text-muted-foreground mb-1 block">Nhà xuất bản</label>
                   <input 
                     type="text" 
+                    list="publishers-list"
                     placeholder="VD: NXB Kim Đồng" 
                     className="w-full h-9 px-3 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
                     value={publisher}
                     onChange={(e) => setPublisher(e.target.value)}
                   />
+                  <datalist id="publishers-list">
+                    {publishersList.map((p, i) => <option key={i} value={p} />)}
+                  </datalist>
                 </div>
 
                 <div>
@@ -195,8 +216,8 @@ function BooksContent() {
                   </div>
                 </div>
 
-                <Button onClick={handleApplyAdvancedFilters} className="w-full mt-2">Áp dụng bộ lọc</Button>
-              </div>
+                <Button type="submit" className="w-full mt-2">Áp dụng bộ lọc</Button>
+              </form>
             </div>
 
           </div>
@@ -245,6 +266,7 @@ function BooksContent() {
                     price={book.sellingPrice}
                     originalPrice={book.originalPrice}
                     condition={book.condition}
+                    quantity={book.quantity}
                     sellerName={book.sellerId?.fullName || book.sellerId?.name || 'Ẩn danh'}
                     imageUrl={getBookImageUrl(book, 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=800')}
                   />
