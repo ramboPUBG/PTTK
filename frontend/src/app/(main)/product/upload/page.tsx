@@ -185,7 +185,7 @@ export default function UploadBookPage() {
   return (
     <div className="bg-muted/30 min-h-screen pb-16 pt-8">
       <div className="container mx-auto px-4 max-w-3xl">
-        <h1 className="text-2xl font-bold text-foreground mb-8">Đăng bán sách cũ</h1>
+        <h1 className="text-2xl font-bold text-foreground mb-8">Đăng bán fashion shop</h1>
 
         {error && (
           <div className="bg-destructive/10 text-destructive p-4 rounded-xl mb-6 font-medium">

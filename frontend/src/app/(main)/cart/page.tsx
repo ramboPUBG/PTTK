@@ -39,12 +39,17 @@ export default function CartPage() {
   );
 
   const totalAmount = selectedItems.reduce(
-    (sum, item) => sum + item.productId.sellingPrice * item.quantity,
+    (sum, item) => {
+      if (!item.productId) return sum;
+      return sum + item.productId.sellingPrice * item.quantity;
+    },
     0,
   );
   const totalOriginalAmount = selectedItems.reduce(
-    (sum, item) =>
-      sum + (item.productId.originalPrice || item.productId.sellingPrice) * item.quantity,
+    (sum, item) => {
+      if (!item.productId) return sum;
+      return sum + (item.productId.originalPrice || item.productId.sellingPrice) * item.quantity;
+    },
     0,
   );
   const discount = totalOriginalAmount - totalAmount;
@@ -69,7 +74,7 @@ export default function CartPage() {
     if (selectedItems.length === 0) return;
     
     const checkoutGroup = [{
-      items: selectedItems.map((item) => ({
+      items: selectedItems.filter(item => item.productId).map((item) => ({
         cartItemId: item._id,
         id: item.productId._id,
         title: item.productId.title,
@@ -140,6 +145,22 @@ export default function CartPage() {
 
                 <div className="flex flex-col gap-5">
                   {cart.map((item) => {
+                    if (!item.productId) {
+                      return (
+                        <div key={item._id} className="flex items-center justify-between rounded-lg border border-border p-4 bg-muted/20">
+                          <div className="text-sm text-muted-foreground">Sản phẩm không còn tồn tại hoặc đã bị xóa.</div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemove(item._id)}
+                            className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            aria-label="Xóa sản phẩm"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      );
+                    }
+
                     const variant = item.productId.variants?.find(v => v.size === item.size && v.color === item.color);
                     const maxStock = variant ? variant.stock : 0;
                     

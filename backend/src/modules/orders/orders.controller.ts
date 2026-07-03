@@ -7,12 +7,15 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { VnpayService } from '../payment/vnpay.service';
+import { PaymentService } from '../payment/payment.service';
+import { PaymentMethod } from './schemas/order.schema';
 
 @Controller('orders')
 export class OrdersController {
   constructor(
     private readonly ordersService: OrdersService,
     private readonly vnpayService: VnpayService,
+    private readonly paymentService: PaymentService,
   ) {}
 
   @Get('my')
@@ -51,14 +54,27 @@ export class OrdersController {
       userId,
     );
     if (createOrderDto.paymentMethod === 'VNPAY') {
-      const paymentUrl = await this.vnpayService.createPaymentUrl([order] as any, '127.0.0.1'); // vnpay service expects array
+      const paymentUrl = await this.vnpayService.createPaymentUrl([order] as any, '127.0.0.1');
       return {
         success: true,
         message: 'Đặt hàng thành công, vui lòng thực hiện thanh toán',
         paymentUrl,
         data: order,
       };
+    } else if (
+      createOrderDto.paymentMethod === PaymentMethod.MOMO ||
+      createOrderDto.paymentMethod === PaymentMethod.ZALOPAY ||
+      createOrderDto.paymentMethod === PaymentMethod.QR_CODE
+    ) {
+      const paymentInfo = await this.paymentService.xuLyGiaoDich(order as any, createOrderDto.paymentMethod);
+      return {
+        success: true,
+        message: 'Vui lòng quét mã QR để thanh toán',
+        paymentInfo,
+        data: order,
+      };
     }
+
     return {
       success: true,
       message: 'Đặt hàng thành công',

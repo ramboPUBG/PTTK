@@ -1,6 +1,6 @@
-# 📚 Sách cũ - Nền Tảng Mua Bán Sách Cũ
+# 📚 Fashion shop - Nền Tảng Mua Bán Fashion Shop
 
-Chào mừng bạn đến với **Sách cũ**, một nền tảng thương mại điện tử chuyên biệt dành cho việc mua bán và trao đổi sách cũ. Hệ thống kết nối những người yêu sách, giúp họ dễ dàng tìm kiếm những cuốn sách hiếm, thanh lý sách không còn nhu cầu sử dụng và chia sẻ tri thức với cộng đồng.
+Chào mừng bạn đến với **Fashion shop**, một nền tảng thương mại điện tử chuyên biệt dành cho việc mua bán và trao đổi fashion shop. Hệ thống kết nối những người yêu sách, giúp họ dễ dàng tìm kiếm những cuốn sách hiếm, thanh lý sách không còn nhu cầu sử dụng và chia sẻ tri thức với cộng đồng.
 
 ---
 
@@ -102,4 +102,4 @@ Nếu hệ thống thiếu cấu hình API kết nối với **Cloudinary**, tí
 - Ảnh được lưu vào file tĩnh trong thư mục `backend/uploads`.
 - Backend sẽ sử dụng tính năng **Serve Static** để hiển thị ảnh trên trang web với đường dẫn dạng `http://localhost:3001/uploads/tên-ảnh.jpg`.
 
-Chúc bạn có những trải nghiệm tuyệt vời và mua bán sách thành công trên nền tảng **Sách cũ**!
+Chúc bạn có những trải nghiệm tuyệt vời và mua bán sách thành công trên nền tảng **Fashion shop**!

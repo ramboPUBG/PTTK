@@ -4,11 +4,13 @@ import { Model, Types } from 'mongoose';
 import { Shipping, ShippingDocument, ShippingStatus } from './schemas/shipping.schema';
 import { CreateShippingDto, UpdateShippingStatusDto } from './dto/create-shipping.dto';
 import { Order, OrderDocument, OrderStatus } from '../orders/schemas/order.schema';
+import { ShippingProvider, ShippingProviderDocument } from './schemas/shipping-provider.schema';
 
 @Injectable()
 export class ShippingService {
   constructor(
     @InjectModel(Shipping.name) private shippingModel: Model<ShippingDocument>,
+    @InjectModel(ShippingProvider.name) private shippingProviderModel: Model<ShippingProviderDocument>,
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
   ) {}
 
@@ -69,5 +71,44 @@ export class ShippingService {
 
   async getAllShipping(): Promise<ShippingDocument[]> {
     return this.shippingModel.find().populate('orderId').sort({ createdAt: -1 }).exec();
+  }
+
+  // ---- Shipping Provider Methods ----
+
+  async createProvider(dto: any): Promise<any> {
+    const existing = await this.shippingProviderModel.findOne({ code: dto.code });
+    if (existing) {
+      throw new BadRequestException('Mã đơn vị vận chuyển đã tồn tại');
+    }
+    const provider = new this.shippingProviderModel(dto);
+    return provider.save();
+  }
+
+  async getAllProviders(): Promise<any[]> {
+    return this.shippingProviderModel.find().sort({ createdAt: -1 }).exec();
+  }
+
+  async getActiveProviders(): Promise<any[]> {
+    return this.shippingProviderModel.find({ isActive: true }).sort({ baseFee: 1 }).exec();
+  }
+
+  async updateProvider(id: string, dto: any): Promise<any> {
+    const provider = await this.shippingProviderModel.findByIdAndUpdate(
+      id,
+      { $set: dto },
+      { new: true }
+    );
+    if (!provider) {
+      throw new NotFoundException('Đơn vị vận chuyển không tồn tại');
+    }
+    return provider;
+  }
+
+  async deleteProvider(id: string): Promise<any> {
+    const provider = await this.shippingProviderModel.findByIdAndDelete(id);
+    if (!provider) {
+      throw new NotFoundException('Đơn vị vận chuyển không tồn tại');
+    }
+    return { success: true, message: 'Đã xóa đơn vị vận chuyển' };
   }
 }

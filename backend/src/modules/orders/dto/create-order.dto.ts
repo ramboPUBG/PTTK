@@ -75,4 +75,13 @@ export class CreateOrderDto {
   @IsOptional()
   @IsString()
   voucherCode?: string;
+
+  @IsOptional()
+  @IsString()
+  shippingProviderId?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  shippingFee?: number;
 }

@@ -11,8 +11,8 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Sách cũ - Mua bán sách cũ",
-  description: "Nền tảng mua bán sách cũ an toàn, tiện lợi với hàng ngàn đầu sách.",
+  title: "Fashion Shop",
+  description: "Cửa hàng thời trang trực tuyến với nhiều sản phẩm đa dạng và phong cách.",
 };
 
 export default function RootLayout({

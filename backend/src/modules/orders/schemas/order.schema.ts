@@ -7,12 +7,16 @@ export enum PaymentMethod {
   COD = 'COD',
   BANK_TRANSFER = 'BANK_TRANSFER',
   VNPAY = 'VNPAY',
+  MOMO = 'MOMO',
+  ZALOPAY = 'ZALOPAY',
+  QR_CODE = 'QR_CODE',
 }
 
 export enum PaymentStatus {
   PENDING = 'PENDING',
   COMPLETED = 'COMPLETED',
   FAILED = 'FAILED',
+  EXPIRED = 'EXPIRED',
 }
 
 export enum OrderStatus {
@@ -89,6 +93,12 @@ export class Order {
 
   @Prop({ default: 0 })
   discountAmount: number;
+
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'ShippingProvider', required: false })
+  shippingProviderId?: Types.ObjectId;
+
+  @Prop({ default: 0 })
+  shippingFee: number;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);

@@ -74,11 +74,11 @@ async function bootstrap() {
       brand: 'Coolmate',
       categoryId: catAoThun._id,
       sellingPrice: 150000,
-      originalPrice: 200000,
       totalStock: 300,
       gender: 'unisex',
       status: ProductStatus.ACTIVE,
       slug: 'ao-thun-cotton-basic-' + Date.now(),
+      isFeatured: true,
       images: [
         {
           url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800',
@@ -97,11 +97,11 @@ async function bootstrap() {
       brand: 'Owen',
       categoryId: catAoSoMi._id,
       sellingPrice: 450000,
-      originalPrice: 550000,
       totalStock: 200,
       gender: 'men',
       status: ProductStatus.ACTIVE,
       slug: 'ao-so-mi-nam-cong-so-' + Date.now(),
+      isFeatured: true,
       images: [
         {
           url: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800',
@@ -119,11 +119,11 @@ async function bootstrap() {
       brand: 'Zara',
       categoryId: catQuanJeans._id,
       sellingPrice: 350000,
-      originalPrice: 450000,
       totalStock: 150,
       gender: 'women',
       status: ProductStatus.ACTIVE,
       slug: 'quan-jeans-nu-lung-cao-' + Date.now(),
+      isFeatured: true,
       images: [
         {
           url: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800',
@@ -142,11 +142,11 @@ async function bootstrap() {
       brand: 'K&K Fashion',
       categoryId: catVayDam._id,
       sellingPrice: 280000,
-      originalPrice: 380000,
       totalStock: 100,
       gender: 'women',
       status: ProductStatus.ACTIVE,
       slug: 'dam-hoa-nhi-di-bien-' + Date.now(),
+      isFeatured: true,
       images: [
         {
           url: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=800',

@@ -5,13 +5,13 @@ export default function Footer() {
     <footer className="bg-white border-t py-12 mt-auto">
       <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
-          <h3 className="text-xl font-bold text-primary mb-4">Sách cũ</h3>
+          <h3 className="text-xl font-bold text-primary mb-4">Fashion shop</h3>
           <p className="text-sm text-muted-foreground">
-            Nền tảng mua bán sách cũ an toàn, tiện lợi vì một trái đất xanh hơn.
+            Nền tảng mua bán fashion shop an toàn, tiện lợi vì một trái đất xanh hơn.
           </p>
         </div>
         <div>
-          <h4 className="font-semibold mb-4">Về Sách cũ</h4>
+          <h4 className="font-semibold mb-4">Về Fashion shop</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link href="/about" className="hover:text-primary">Giới thiệu</Link></li>
             <li><Link href="/terms" className="hover:text-primary">Điều khoản sử dụng</Link></li>
@@ -36,7 +36,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="container mx-auto px-4 mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
-        &copy; {new Date().getFullYear()} Sách cũ. All rights reserved.
+        &copy; {new Date().getFullYear()} Fashion shop. All rights reserved.
       </div>
     </footer>
   );

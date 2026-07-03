@@ -1,6 +1,7 @@
-import { Controller, Post, Get, Patch, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Body, Param, UseGuards } from '@nestjs/common';
 import { ShippingService } from './shipping.service';
 import { CreateShippingDto, UpdateShippingStatusDto } from './dto/create-shipping.dto';
+import { CreateShippingProviderDto, UpdateShippingProviderDto } from './dto/shipping-provider.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -55,5 +56,61 @@ export class ShippingController {
       success: true,
       data: shipping,
     };
+  }
+
+  // ---- Shipping Providers Endpoints ----
+
+  @Post('providers')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  async createProvider(@Body() dto: CreateShippingProviderDto) {
+    const provider = await this.shippingService.createProvider(dto);
+    return {
+      success: true,
+      message: 'Thêm mới đơn vị vận chuyển thành công',
+      data: provider,
+    };
+  }
+
+  @Get('providers/active')
+  async getActiveProviders() {
+    const providers = await this.shippingService.getActiveProviders();
+    return {
+      success: true,
+      data: providers,
+    };
+  }
+
+  @Get('providers')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  async getAllProviders() {
+    const providers = await this.shippingService.getAllProviders();
+    return {
+      success: true,
+      data: providers,
+    };
+  }
+
+  @Patch('providers/:id')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  async updateProvider(
+    @Param('id') id: string,
+    @Body() dto: UpdateShippingProviderDto,
+  ) {
+    const provider = await this.shippingService.updateProvider(id, dto);
+    return {
+      success: true,
+      message: 'Cập nhật đơn vị vận chuyển thành công',
+      data: provider,
+    };
+  }
+
+  @Delete('providers/:id')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
+  async deleteProvider(@Param('id') id: string) {
+    return this.shippingService.deleteProvider(id);
   }
 }

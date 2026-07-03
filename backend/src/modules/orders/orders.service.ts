@@ -7,6 +7,7 @@ import { Product, ProductDocument } from '../products/schemas/product.schema';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/schemas/notification.schema';
 import { VouchersService } from '../vouchers/vouchers.service';
+import { PaymentStatus } from './schemas/order.schema';
 
 @Injectable()
 export class OrdersService {
@@ -21,7 +22,7 @@ export class OrdersService {
     createOrderDto: CreateOrderDto,
     buyerId: string,
   ): Promise<OrderDocument> {
-    const { items, shippingAddress, paymentMethod, totalAmount, voucherCode } = createOrderDto;
+    const { items, shippingAddress, paymentMethod, totalAmount, voucherCode, shippingProviderId, shippingFee } = createOrderDto;
 
     // Verify stock before processing
     for (const item of items) {
@@ -46,7 +47,7 @@ export class OrdersService {
     if (voucherCode) {
       const validation = await this.vouchersService.validateVoucher({
         code: voucherCode,
-        orderValue: totalAmount,
+        orderValue: totalAmount, // Or finalTotalAmount before shipping?
       });
 
       if (validation.valid) {
@@ -73,6 +74,8 @@ export class OrdersService {
       totalAmount: finalTotalAmount,
       voucherCode: voucherCode,
       discountAmount,
+      shippingProviderId: shippingProviderId ? new Types.ObjectId(shippingProviderId) : undefined,
+      shippingFee: shippingFee || 0,
     });
 
     const savedOrder = await newOrder.save();
@@ -210,5 +213,18 @@ export class OrdersService {
       .sort({ createdAt: -1 })
       .populate('buyerId', 'fullName email avatar')
       .exec();
+  }
+
+  async handlePaymentSuccess(orderId: string): Promise<void> {
+    await this.orderModel.findByIdAndUpdate(orderId, {
+      paymentStatus: PaymentStatus.COMPLETED,
+      orderStatus: OrderStatus.PROCESSING,
+    });
+  }
+
+  async handlePaymentFailed(orderId: string): Promise<void> {
+    await this.orderModel.findByIdAndUpdate(orderId, {
+      paymentStatus: PaymentStatus.FAILED,
+    });
   }
 }

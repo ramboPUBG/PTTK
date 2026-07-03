@@ -21,14 +21,14 @@ export class MailService {
 
   async sendPasswordResetOtp(to: string, otp: string) {
     const mailOptions = {
-      from: `"Sách Cũ TMĐT" <${this.configService.get<string>('MAIL_USER')}>`,
+      from: `"Fashion Shop TMĐT" <${this.configService.get<string>('MAIL_USER')}>`,
       to,
       subject: 'Mã OTP Khôi Phục Mật Khẩu',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
           <h2 style="color: #f97316; text-align: center;">Khôi Phục Mật Khẩu</h2>
           <p>Chào bạn,</p>
-          <p>Bạn vừa yêu cầu khôi phục mật khẩu cho tài khoản tại Sàn TMĐT Sách Cũ. Dưới đây là mã OTP của bạn:</p>
+          <p>Bạn vừa yêu cầu khôi phục mật khẩu cho tài khoản tại Sàn TMĐT Fashion Shop. Dưới đây là mã OTP của bạn:</p>
           <div style="background-color: #f3f4f6; padding: 15px; border-radius: 5px; text-align: center; margin: 20px 0;">
             <strong style="font-size: 32px; letter-spacing: 5px; color: #1f2937;">${otp}</strong>
           </div>

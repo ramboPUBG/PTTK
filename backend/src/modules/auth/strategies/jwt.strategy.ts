@@ -19,7 +19,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: { sub: string; email: string; role: UserRole }) {
-    const user = await this.usersService.findById(payload.sub);
+    let user;
+    try {
+      user = await this.usersService.findById(payload.sub);
+    } catch (error) {
+      throw new UnauthorizedException('Tài khoản không hợp lệ hoặc đã bị xóa');
+    }
 
     if (!user || user.status === UserStatus.LOCKED) {
       throw new UnauthorizedException('Tài khoản không hợp lệ hoặc đã bị khóa');
