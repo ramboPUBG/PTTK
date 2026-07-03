@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
-import { LayoutDashboard, BookOpen, ListTree, ShoppingCart, LogOut, Wallet, Tag } from "lucide-react";
+import { LayoutDashboard, PackageSearch, ListTree, ShoppingCart, LogOut, Wallet, Tag, Package, Truck, Image as ImageIcon, Star, Ruler } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, hasHydrated, logout } = useAuthStore();
@@ -36,23 +36,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const menu = [
     { label: "Dashboard", href: "/admin", icon: <LayoutDashboard size={20} /> },
-    { label: "Quản lý Sách", href: "/admin/books", icon: <BookOpen size={20} /> },
-    { label: "Quản lý Danh mục", href: "/admin/categories", icon: <ListTree size={20} /> },
-    { label: "Quản lý Đơn hàng", href: "/admin/orders", icon: <ShoppingCart size={20} /> },
-    { label: "Quản lý Khuyến mãi", href: "/admin/vouchers", icon: <Tag size={20} /> },
-    { label: "Duyệt rút tiền", href: "/admin/withdrawals", icon: <Wallet size={20} /> },
+    { label: "Sản phẩm", href: "/admin/products", icon: <PackageSearch size={20} /> },
+    { label: "Danh mục", href: "/admin/categories", icon: <ListTree size={20} /> },
+    { label: "Đơn hàng", href: "/admin/orders", icon: <ShoppingCart size={20} /> },
+    { label: "Tồn kho", href: "/admin/inventory", icon: <Package size={20} /> },
+    { label: "Giao vận", href: "/admin/shipping", icon: <Truck size={20} /> },
+    { label: "Khuyến mãi", href: "/admin/vouchers", icon: <Tag size={20} /> },
   ];
+
+  if (user?.role === "admin") {
+    menu.push({ label: "Tài chính", href: "/admin/withdrawals", icon: <Wallet size={20} /> });
+  }
 
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
       <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
         <div className="p-6 border-b border-gray-200">
-          <h1 className="text-2xl font-bold text-primary">Sách cũ Admin</h1>
+          <h1 className="text-2xl font-bold text-primary">Fashion Admin</h1>
         </div>
-        <nav className="flex-1 p-4 space-y-2">
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
           {menu.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
             return (
               <Link
                 key={item.href}
@@ -84,12 +89,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 h-16 flex items-center px-8 justify-between">
+        <header className="bg-white border-b border-gray-200 h-16 flex items-center px-8 justify-between sticky top-0 z-10">
           <h2 className="text-lg font-semibold text-gray-800">
-            {menu.find((m) => m.href === pathname)?.label || "Quản trị viên"}
+            {menu.find((m) => pathname === m.href || pathname.startsWith(m.href + '/'))?.label || "Quản trị viên"}
           </h2>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-gray-700">Xin chào, {user.fullName}</span>
+            <span className="text-sm font-medium text-gray-700">Xin chào, {user.fullName} ({user.role})</span>
           </div>
         </header>
         <div className="p-8">{children}</div>

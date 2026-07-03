@@ -1,34 +1,34 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import api from '@/services/api';
-import { Book } from '@/types';
-import { User } from './authStore';
+import { Product } from '@/types';
 
 export interface CartItem {
   _id: string; // the cart item id
-  bookId: Book; // the actual book object with details
+  productId: Product; // the actual product object with details
+  size: string;
+  color: string;
   quantity: number;
   selected?: boolean;
 }
 
-export interface CartSellerGroup {
-  sellerId: Pick<User, '_id' | 'fullName'> | null;
-  items: CartItem[];
-}
-
 interface CartResponse {
   data?: {
-    itemsGroups?: CartSellerGroup[];
+    items?: CartItem[];
   };
-  itemsGroups?: CartSellerGroup[];
+  items?: CartItem[];
+  itemsGroups?: Array<{
+    sellerId: any;
+    items: CartItem[];
+  }>;
 }
 
 interface CartState {
   itemCount: number;
-  items: CartSellerGroup[];
+  items: CartItem[];
   isLoading: boolean;
   fetchCart: () => Promise<void>;
-  addItem: (bookId: string, quantity?: number) => Promise<void>;
+  addItem: (productId: string, quantity: number, size: string, color: string) => Promise<void>;
   updateItemQuantity: (itemId: string, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   removeItems: (itemIds: string[]) => Promise<void>;
@@ -48,18 +48,26 @@ export const useCartStore = create<CartState>()(
         try {
           const res = await api.get('/cart') as CartResponse;
           const previousSelection = new Map(
-            get().items.flatMap((group) =>
-              group.items.map((item) => [item._id, item.selected] as const)
-            )
+            get().items.map((item) => [item._id, item.selected] as const)
           );
-          const itemsData: CartSellerGroup[] = (res.data?.itemsGroups || res.itemsGroups || []).map((group) => ({
-            ...group,
-            items: group.items.map((item) => ({
-              ...item,
-              selected: previousSelection.get(item._id) ?? true,
-            })),
+          
+          let rawItems: CartItem[] = [];
+          if (res.itemsGroups && Array.isArray(res.itemsGroups)) {
+            res.itemsGroups.forEach((group: any) => {
+              if (group.items) {
+                rawItems = [...rawItems, ...group.items];
+              }
+            });
+          } else {
+            rawItems = res.data?.items || res.items || [];
+          }
+          
+          const itemsData: CartItem[] = rawItems.map((item) => ({
+            ...item,
+            selected: previousSelection.get(item._id) ?? true,
           }));
-          const count = itemsData.reduce((acc, group) => acc + group.items.reduce((sum, item) => sum + item.quantity, 0), 0);
+          
+          const count = itemsData.reduce((sum, item) => sum + item.quantity, 0);
           set({ items: itemsData, itemCount: count, isLoading: false });
         } catch (error) {
           set({ isLoading: false });
@@ -67,9 +75,9 @@ export const useCartStore = create<CartState>()(
         }
       },
 
-      addItem: async (bookId: string, quantity = 1) => {
+      addItem: async (productId: string, quantity = 1, size: string, color: string) => {
         try {
-          await api.post('/cart/items', { bookId, quantity });
+          await api.post('/cart/items', { productId, quantity, size, color });
           await get().fetchCart();
         } catch (error) {
           console.error("Failed to add to cart", error);
@@ -78,7 +86,6 @@ export const useCartStore = create<CartState>()(
 
       updateItemQuantity: async (itemId: string, quantity: number) => {
         try {
-         // Using local first for UI responsiveness could be done
           await api.patch('/cart/items/' + itemId, { quantity });
           await get().fetchCart();
         } catch (error) {
@@ -106,10 +113,9 @@ export const useCartStore = create<CartState>()(
       
       toggleItemSelection: (itemId: string, selected: boolean) => {
         set((state) => {
-           const newItems = state.items.map(group => ({
-             ...group,
-             items: group.items.map(item => item._id === itemId ? { ...item, selected } : item)
-           }));
+           const newItems = state.items.map(item => 
+             item._id === itemId ? { ...item, selected } : item
+           );
            return { items: newItems };
         });
       },
@@ -118,8 +124,6 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'cart-storage',
-      // Only keep some local fallback for non-sensitive parts if needed, but since backend is source of truth:
-      // storage: createJSONStorage(() => localStorage),
     }
   )
 );

@@ -5,10 +5,9 @@ import { Model } from 'mongoose';
 import { User, UserRole } from './modules/users/schemas/user.schema';
 import { Category } from './modules/categories/schemas/category.schema';
 import {
-  Book,
-  BookCondition,
-  BookStatus,
-} from './modules/books/schemas/book.schema';
+  Product,
+  ProductStatus,
+} from './modules/products/schemas/product.schema';
 import * as bcrypt from 'bcrypt';
 
 async function bootstrap() {
@@ -16,190 +15,156 @@ async function bootstrap() {
 
   const userModel = app.get<Model<User>>(getModelToken(User.name));
   const categoryModel = app.get<Model<Category>>(getModelToken(Category.name));
-  const bookModel = app.get<Model<Book>>(getModelToken(Book.name));
+  const productModel = app.get<Model<Product>>(getModelToken(Product.name));
 
   console.log('Clearing existing data and indexes...');
   try {
-    await bookModel.collection.dropIndex('book_text_search');
+    await productModel.collection.dropIndex('product_text_search');
   } catch {
     // ignore if index doesn't exist
   }
   await userModel.deleteMany({});
   await categoryModel.deleteMany({});
-  await bookModel.deleteMany({});
+  await productModel.deleteMany({});
 
   console.log('Seeding Users...');
   const salt = await bcrypt.genSalt();
   const hashedPassword = await bcrypt.hash('123456', salt);
 
-  const seller1 = await userModel.create({
-    fullName: 'Tiệm sách cũ Cô Ba',
-    email: 'coba@gmail.com',
+  await userModel.create({
+    fullName: 'Admin Quản Trị',
+    email: 'admin@gmail.com',
     password: hashedPassword,
-    role: UserRole.SELLER,
-    sellerProfile: {
-      shopName: 'Tiệm sách cũ Cô Ba',
-      rating: 4.8,
-      totalReviews: 120,
-      totalSold: 450,
-      isVerified: true,
-    },
-  });
-
-  const seller2 = await userModel.create({
-    fullName: 'Mọt Sách SG',
-    email: 'motsach@gmail.com',
-    password: hashedPassword,
-    role: UserRole.SELLER,
-    sellerProfile: {
-      shopName: 'Mọt Sách SG',
-      rating: 4.5,
-      totalReviews: 85,
-      totalSold: 300,
-      isVerified: true,
-    },
+    role: UserRole.ADMIN,
   });
 
   await userModel.create({
-    fullName: 'Nguyễn Văn A (Người mua)',
-    email: 'buyer@gmail.com',
+    fullName: 'Khách hàng A',
+    email: 'customer@gmail.com',
     password: hashedPassword,
-    role: UserRole.BUYER,
+    role: UserRole.CUSTOMER,
   });
 
   console.log('Seeding Categories...');
-  const catVanHoc = await categoryModel.create({
-    name: 'Văn học',
-    slug: 'van-hoc',
-    icon: '📑',
+  const catAoThun = await categoryModel.create({
+    name: 'Áo thun',
+    slug: 'ao-thun',
+    icon: '👕',
   });
-  const catKinhTe = await categoryModel.create({
-    name: 'Kinh tế',
-    slug: 'kinh-te',
-    icon: '💰',
+  const catAoSoMi = await categoryModel.create({
+    name: 'Áo sơ mi',
+    slug: 'ao-so-mi',
+    icon: '👔',
   });
-  const catTamLy = await categoryModel.create({
-    name: 'Tâm lý - Kỹ năng',
-    slug: 'tam-ly-ky-nang',
-    icon: '✨',
+  const catQuanJeans = await categoryModel.create({
+    name: 'Quần Jeans',
+    slug: 'quan-jeans',
+    icon: '👖',
   });
-  const catThieuNhi = await categoryModel.create({
-    name: 'Sách thiếu nhi',
-    slug: 'sach-thieu-nhi',
-    icon: '👶',
+  const catVayDam = await categoryModel.create({
+    name: 'Váy / Đầm',
+    slug: 'vay-dam',
+    icon: '👗',
   });
 
-  console.log('Seeding Books...');
-  await bookModel.create([
+  console.log('Seeding Products...');
+  await productModel.create([
     {
-      title: '📚 ĐÔI CÁNH - Tuyển tập truyện ngắn Nga đương đại',
-      author: 'Nhiều tác giả',
-      publisher: 'NXB Kim Đồng',
-      categoryId: catVanHoc._id,
-      sellerId: seller1._id,
-      sellingPrice: 550000,
-      originalPrice: 700000,
-      quantity: 100,
-      condition: BookCondition.LIKE_NEW,
-      status: BookStatus.APPROVED,
-      slug: 'doi-canh-tuyen-tap-truyen-ngan-nga-' + Date.now(),
+      title: 'Áo Thun Cotton Basic Nam Nữ Dáng Suông',
+      brand: 'Coolmate',
+      categoryId: catAoThun._id,
+      sellingPrice: 150000,
+      originalPrice: 200000,
+      totalStock: 300,
+      gender: 'unisex',
+      status: ProductStatus.ACTIVE,
+      slug: 'ao-thun-cotton-basic-' + Date.now(),
       images: [
         {
-          url: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=800',
+          url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800',
           isMain: true,
         },
       ],
-      description:
-        'Moscow Edition hiếm sưu tầm bìa cứng. Còn rất mới không bị nhăn mép.',
+      description: 'Áo thun cotton 100% thấm hút mồ hôi, co giãn 4 chiều.',
+      variants: [
+        { size: 'M', color: 'Trắng', stock: 100, isActive: true },
+        { size: 'L', color: 'Trắng', stock: 100, isActive: true },
+        { size: 'XL', color: 'Trắng', stock: 100, isActive: true },
+      ]
     },
     {
-      title: 'Sapiens: Lược sử loài người',
-      author: 'Yuval Noah Harari',
-      publisher: 'NXB Tri Thức',
-      categoryId: catKinhTe._id,
-      sellerId: seller2._id,
-      sellingPrice: 120000,
-      originalPrice: 195000,
-      quantity: 100,
-      condition: BookCondition.GOOD,
-      status: BookStatus.APPROVED,
-      slug: 'sapiens-luoc-su-loai-nguoi-' + Date.now(),
+      title: 'Áo Sơ Mi Nam Công Sở Dài Tay Chống Nhăn',
+      brand: 'Owen',
+      categoryId: catAoSoMi._id,
+      sellingPrice: 450000,
+      originalPrice: 550000,
+      totalStock: 200,
+      gender: 'men',
+      status: ProductStatus.ACTIVE,
+      slug: 'ao-so-mi-nam-cong-so-' + Date.now(),
       images: [
         {
-          url: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?w=500',
+          url: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800',
           isMain: true,
         },
       ],
-      description: 'Sách hay về lịch sử loài người. Mua đọc 1 lần cất tủ.',
+      description: 'Sơ mi nam công sở vải bamboo chống nhăn, thoáng mát.',
+      variants: [
+        { size: '39', color: 'Xanh nhạt', stock: 100, isActive: true },
+        { size: '40', color: 'Xanh nhạt', stock: 100, isActive: true },
+      ]
     },
     {
-      title: 'Đắc Nhân Tâm',
-      author: 'Dale Carnegie',
-      publisher: 'NXB Tổng hợp TP.HCM',
-      categoryId: catTamLy._id,
-      sellerId: seller1._id,
-      sellingPrice: 35000,
-      originalPrice: 86000,
-      quantity: 100,
-      condition: BookCondition.FAIR,
-      status: BookStatus.APPROVED,
-      slug: 'dac-nhan-tam-' + Date.now(),
+      title: 'Quần Jeans Nữ Lưng Cao Ống Rộng Tôn Dáng',
+      brand: 'Zara',
+      categoryId: catQuanJeans._id,
+      sellingPrice: 350000,
+      originalPrice: 450000,
+      totalStock: 150,
+      gender: 'women',
+      status: ProductStatus.ACTIVE,
+      slug: 'quan-jeans-nu-lung-cao-' + Date.now(),
       images: [
         {
-          url: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500',
+          url: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800',
           isMain: true,
         },
       ],
-      description: 'Bìa hơi cũ nhưng chữ rõ nét, không rách trang nào.',
+      description: 'Quần jeans nữ lưng cao ống rộng giúp hack dáng, tôn eo.',
+      variants: [
+        { size: 'S', color: 'Xanh đậm', stock: 50, isActive: true },
+        { size: 'M', color: 'Xanh đậm', stock: 50, isActive: true },
+        { size: 'L', color: 'Xanh đậm', stock: 50, isActive: true },
+      ]
     },
     {
-      title: 'Harry Potter và Hòn Đá Phù Thủy',
-      author: 'J.K. Rowling',
-      publisher: 'NXB Trẻ',
-      categoryId: catThieuNhi._id,
-      sellerId: seller2._id,
-      sellingPrice: 60000,
-      originalPrice: 130000,
-      quantity: 100,
-      condition: BookCondition.GOOD,
-      status: BookStatus.APPROVED,
-      slug: 'harry-potter-1-' + Date.now(),
+      title: 'Đầm Hoa Nhí Đi Biển Dáng Xòe Điệu Đà',
+      brand: 'K&K Fashion',
+      categoryId: catVayDam._id,
+      sellingPrice: 280000,
+      originalPrice: 380000,
+      totalStock: 100,
+      gender: 'women',
+      status: ProductStatus.ACTIVE,
+      slug: 'dam-hoa-nhi-di-bien-' + Date.now(),
       images: [
         {
-          url: 'https://images.unsplash.com/photo-1626618012641-bfbca5a31239?w=500',
+          url: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=800',
           isMain: true,
         },
       ],
-      description: 'Bản dịch cũ của Lý Lan, giữ gìn rất cẩn thận.',
-    },
-    {
-      title: 'Nhà Lãnh Đạo Không Chức Danh',
-      author: 'Robin Sharma',
-      publisher: 'NXB Trẻ',
-      categoryId: catTamLy._id,
-      sellerId: seller1._id,
-      sellingPrice: 45000,
-      originalPrice: 90000,
-      quantity: 100,
-      condition: BookCondition.GOOD,
-      status: BookStatus.APPROVED,
-      slug: 'nha-lanh-dao-khong-chuc-danh-' + Date.now(),
-      images: [
-        {
-          url: 'https://images.unsplash.com/photo-1587876878363-22879586146c?w=500',
-          isMain: true,
-        },
-      ],
-      description: 'Sách hay về kỹ năng sống, đáng đọc.',
+      description: 'Đầm xòe hoa nhí chất liệu voan mát mẻ, phù hợp đi chơi, đi dạo.',
+      variants: [
+        { size: 'Freesize', color: 'Hoa vàng', stock: 100, isActive: true },
+      ]
     },
   ]);
 
   console.log('Seeding Done!');
   console.log('----------------------------------------------------');
   console.log('Test Accounts:');
-  console.log('Seller 1 : coba@gmail.com / 123456');
-  console.log('Seller 2 : motsach@gmail.com / 123456');
-  console.log('Buyer    : buyer@gmail.com / 123456');
+  console.log('Admin    : admin@gmail.com / 123456');
+  console.log('Customer : customer@gmail.com / 123456');
   console.log('----------------------------------------------------');
 
   await app.close();

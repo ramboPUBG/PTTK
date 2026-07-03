@@ -24,18 +24,18 @@ export class ReviewsController {
     };
   }
 
-  @Get('book/:bookId')
-  async getBookReviews(@Param('bookId') bookId: string) {
-    const reviews = await this.reviewsService.getBookReviews(bookId);
+  @Get('product/:productId')
+  async getProductReviews(@Param('productId') productId: string) {
+    const reviews = await this.reviewsService.getProductReviews(productId);
     return {
       success: true,
       data: reviews,
     };
   }
 
-  @Get('book/:bookId/stats')
-  async getBookRatingStats(@Param('bookId') bookId: string) {
-    const stats = await this.reviewsService.getBookRatingStats(bookId);
+  @Get('product/:productId/stats')
+  async getProductRatingStats(@Param('productId') productId: string) {
+    const stats = await this.reviewsService.getProductRatingStats(productId);
     return {
       success: true,
       data: stats,
@@ -44,28 +44,19 @@ export class ReviewsController {
 
   @Get('order/:orderId/reviewed')
   @UseGuards(JwtAuthGuard)
-  async getReviewedBookIdsForOrder(@Param('orderId') orderId: string) {
-    const reviewedBookIds = await this.reviewsService.getReviewedBookIdsForOrder(orderId);
+  async getReviewedProductIdsForOrder(@Param('orderId') orderId: string) {
+    const reviewedProductIds = await this.reviewsService.getReviewedProductIdsForOrder(orderId);
     return {
       success: true,
-      data: reviewedBookIds,
+      data: reviewedProductIds,
     };
   }
 
-  @Get('seller')
+  @Get('admin')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('seller', 'admin')
-  async getSellerReviews(@CurrentUser('_id') sellerId: string) {
-    const reviews = await this.reviewsService.getSellerReviews(sellerId);
-    return {
-      success: true,
-      data: reviews,
-    };
-  }
-
-  @Get('seller/:sellerId')
-  async getPublicSellerReviews(@Param('sellerId') sellerId: string) {
-    const reviews = await this.reviewsService.getSellerReviews(sellerId);
+  @Roles('admin')
+  async getAllReviews() {
+    const reviews = await this.reviewsService.getAllReviews();
     return {
       success: true,
       data: reviews,

@@ -109,7 +109,7 @@ export default function ProfilePage() {
   const [addressForm, setAddressForm] = useState<AddressForm>(emptyAddress);
   const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
 
-  const isSeller = user?.role === "seller" || user?.role === "admin";
+  const isSeller = false;
 
   const accountStatus = useMemo(() => {
     if (!user) return "";
@@ -525,90 +525,6 @@ export default function ProfilePage() {
               ))}
             </div>
           </section>
-
-          <section className="rounded-md border border-border bg-white p-6">
-            <SectionTitle
-              icon={<Store size={18} />}
-              title={isSeller ? "Hồ sơ người bán" : "Mở tài khoản người bán"}
-              description="Thông tin shop hiển thị với người mua và phục vụ đối soát thanh toán."
-            />
-            <form onSubmit={saveSeller} className="mt-6 grid gap-4 md:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-sm font-medium">Tên shop</label>
-                <Input
-                  value={sellerForm.shopName}
-                  onChange={(e) =>
-                    setSellerForm((current) => ({ ...current, shopName: e.target.value }))
-                  }
-                  required
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium">Chủ tài khoản</label>
-                <Input
-                  value={sellerForm.accountHolder}
-                  onChange={(e) =>
-                    setSellerForm((current) => ({
-                      ...current,
-                      accountHolder: e.target.value,
-                    }))
-                  }
-                  disabled={!isSeller}
-                />
-              </div>
-              <div className="md:col-span-2">
-                <label className="mb-1 block text-sm font-medium">Mô tả shop</label>
-                <textarea
-                  value={sellerForm.description}
-                  onChange={(e) =>
-                    setSellerForm((current) => ({
-                      ...current,
-                      description: e.target.value,
-                    }))
-                  }
-                  className="min-h-24 w-full rounded-md border border-border bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium">Ngân hàng</label>
-                <Input
-                  value={sellerForm.bankName}
-                  onChange={(e) =>
-                    setSellerForm((current) => ({ ...current, bankName: e.target.value }))
-                  }
-                  disabled={!isSeller}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium">Số tài khoản</label>
-                <Input
-                  value={sellerForm.accountNumber}
-                  onChange={(e) =>
-                    setSellerForm((current) => ({
-                      ...current,
-                      accountNumber: e.target.value,
-                    }))
-                  }
-                  disabled={!isSeller}
-                />
-              </div>
-              {!isSeller && (
-                <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground md:col-span-2">
-                  Sau khi mở tài khoản người bán, bạn có thể bổ sung thông tin ngân hàng.
-                </p>
-              )}
-              <div className="md:col-span-2">
-                <Button type="submit" disabled={saving === "seller"}>
-                  <Store size={16} className="mr-2" />
-                  {saving === "seller"
-                    ? "Đang lưu..."
-                    : isSeller
-                      ? "Lưu hồ sơ người bán"
-                      : "Mở tài khoản người bán"}
-                </Button>
-              </div>
-            </form>
-          </section>
         </div>
 
         <aside className="space-y-6">
@@ -631,15 +547,6 @@ export default function ProfilePage() {
                 <span className="text-muted-foreground">Trạng thái</span>
                 <span className="font-medium">{accountStatus}</span>
               </div>
-              {isSeller && (
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Xác minh shop</span>
-                  <span className="inline-flex items-center gap-1 font-medium">
-                    <BadgeCheck size={15} className="text-primary" />
-                    {user?.sellerProfile?.isVerified ? "Đã xác minh" : "Chưa xác minh"}
-                  </span>
-                </div>
-              )}
             </div>
           </section>
 

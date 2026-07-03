@@ -1,18 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import {
-  Order,
-  OrderDocument,
-  OrderStatus,
-} from '../orders/schemas/order.schema';
+import { Order, OrderDocument, OrderStatus } from '../orders/schemas/order.schema';
 import { User, UserDocument } from '../users/schemas/user.schema';
+import { Product, ProductDocument, ProductStatus } from '../products/schemas/product.schema';
 
 @Injectable()
 export class StatisticsService {
   constructor(
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectModel(Product.name) private productModel: Model<ProductDocument>,
   ) {}
 
   async getDashboardStats() {
@@ -21,22 +19,17 @@ export class StatisticsService {
       orderStatus: OrderStatus.DELIVERED,
     });
 
-    // We can also calculate total GMV for pending/processing just to show something if needed,
-    // but typically it's DELIVERED. Since this is for demo, we'll calculate all non-cancelled GMV.
     const revenueResult = await this.orderModel.aggregate([
       { $match: { orderStatus: { $ne: OrderStatus.CANCELLED } } },
       {
         $group: {
           _id: null,
-          totalGMV: { $sum: '$totalAmount' },
-          totalCommission: { $sum: '$platformFee' },
+          totalRevenue: { $sum: '$totalAmount' },
         },
       },
     ]);
 
-    const totalGMV = revenueResult.length > 0 ? revenueResult[0].totalGMV : 0;
-    const totalCommission =
-      revenueResult.length > 0 ? revenueResult[0].totalCommission : 0;
+    const totalRevenue = revenueResult.length > 0 ? revenueResult[0].totalRevenue : 0;
 
     // Recent orders
     const recentOrders = await this.orderModel
@@ -44,7 +37,6 @@ export class StatisticsService {
       .sort({ createdAt: -1 })
       .limit(5)
       .populate('buyerId', 'fullName email avatar')
-      .populate('sellerId', 'fullName email')
       .exec();
 
     // Mock chart data for last 7 days
@@ -58,21 +50,23 @@ export class StatisticsService {
           day: '2-digit',
         }),
         revenue: Math.floor(Math.random() * 5000000) + 1000000,
-        commission: 0,
       });
     }
-    // Set realistic commission based on 15%
-    chartData.forEach((item) => {
-      item.commission = item.revenue * 0.15;
-    });
+
+    // Low stock products
+    const lowStockProducts = await this.productModel
+      .find({ status: ProductStatus.ACTIVE, totalStock: { $lt: 10 } })
+      .select('title totalStock variants imageUrl')
+      .limit(10)
+      .exec();
 
     return {
       totalUsers,
       successfulOrdersCount,
-      totalGMV,
-      totalCommission,
+      totalRevenue,
       recentOrders,
       chartData,
+      lowStockProducts,
     };
   }
 }

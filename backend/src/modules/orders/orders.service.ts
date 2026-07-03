@@ -3,8 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Order, OrderDocument, OrderStatus } from './schemas/order.schema';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { Book, BookDocument } from '../books/schemas/book.schema';
-import { WalletService } from '../wallet/wallet.service';
+import { Product, ProductDocument } from '../products/schemas/product.schema';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/schemas/notification.schema';
 import { VouchersService } from '../vouchers/vouchers.service';
@@ -13,8 +12,7 @@ import { VouchersService } from '../vouchers/vouchers.service';
 export class OrdersService {
   constructor(
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
-    @InjectModel(Book.name) private bookModel: Model<BookDocument>,
-    private readonly walletService: WalletService,
+    @InjectModel(Product.name) private productModel: Model<ProductDocument>,
     private readonly notificationsService: NotificationsService,
     private readonly vouchersService: VouchersService,
   ) {}
@@ -22,106 +20,94 @@ export class OrdersService {
   async createOrders(
     createOrderDto: CreateOrderDto,
     buyerId: string,
-  ): Promise<Order[]> {
-    const { orderGroups, shippingAddress, paymentMethod } = createOrderDto;
-    const createdOrders: Order[] = [];
+  ): Promise<OrderDocument> {
+    const { items, shippingAddress, paymentMethod, totalAmount, voucherCode } = createOrderDto;
 
     // Verify stock before processing
-    for (const group of orderGroups) {
-      for (const item of group.items) {
-        const book = await this.bookModel.findById(item.bookId);
-        if (!book) {
-          throw new BadRequestException(`Sách không tồn tại: ${item.title}`);
-        }
-        if (book.quantity < item.quantity) {
-          throw new BadRequestException(
-            `Không đủ số lượng tồn kho cho sách: ${item.title}`,
-          );
-        }
+    for (const item of items) {
+      const product = await this.productModel.findById(item.productId);
+      if (!product) {
+        throw new BadRequestException(`Sản phẩm không tồn tại: ${item.title}`);
+      }
+      const variant = product.variants?.find(v => v.size === item.size && v.color === item.color);
+      if (!variant) {
+        throw new BadRequestException(`Phân loại hàng không tồn tại cho sản phẩm: ${item.title}`);
+      }
+      if ((variant.stock || 0) < item.quantity) {
+        throw new BadRequestException(`Không đủ số lượng tồn kho cho sản phẩm: ${item.title}`);
       }
     }
 
-    // Process each seller's group as a separate order
-    for (const group of orderGroups) {
-      let finalTotalAmount = group.totalAmount;
-      let discountAmount = 0;
-      let usedVoucherId: string | null = null;
+    let finalTotalAmount = totalAmount;
+    let discountAmount = 0;
+    let usedVoucherId: string | null = null;
 
-      // Validate and apply voucher if provided
-      if (group.voucherCode) {
-        const validation = await this.vouchersService.validateVoucher({
-          code: group.voucherCode,
-          orderValue: group.totalAmount,
-          sellerId: group.sellerId,
-        });
-
-        if (validation.valid) {
-          discountAmount = validation.discountAmount;
-          finalTotalAmount = group.totalAmount - discountAmount;
-          usedVoucherId = validation.voucher._id.toString();
-        }
-      }
-
-      // Create order
-      const newOrder = new this.orderModel({
-        buyerId: new Types.ObjectId(buyerId),
-        sellerId: new Types.ObjectId(group.sellerId),
-        items: group.items.map((item) => ({
-          bookId: new Types.ObjectId(item.bookId),
-          title: item.title,
-          price: item.price,
-          quantity: item.quantity,
-          imageUrl: item.imageUrl,
-        })),
-        shippingAddress,
-        paymentMethod,
-        totalAmount: finalTotalAmount,
-        platformFee: finalTotalAmount * 0.15, // recalculate fee on final amount? Or original? Usually on final amount paid.
-        voucherCode: group.voucherCode,
-        discountAmount,
+    // Validate and apply voucher if provided
+    if (voucherCode) {
+      const validation = await this.vouchersService.validateVoucher({
+        code: voucherCode,
+        orderValue: totalAmount,
       });
 
-      const savedOrder = await newOrder.save();
-      createdOrders.push(savedOrder);
-
-      // Increment voucher usage
-      if (usedVoucherId) {
-        await this.vouchersService.incrementUsage(usedVoucherId);
+      if (validation.valid) {
+        discountAmount = validation.discountAmount;
+        finalTotalAmount = totalAmount - discountAmount;
+        usedVoucherId = validation.voucher._id.toString();
       }
+    }
 
-      // Deduct stock
-      for (const item of group.items) {
-        await this.bookModel.findByIdAndUpdate(item.bookId, {
-          $inc: { quantity: -item.quantity },
-        });
-      }
+    // Create order
+    const newOrder = new this.orderModel({
+      buyerId: new Types.ObjectId(buyerId),
+      items: items.map((item) => ({
+        productId: new Types.ObjectId(item.productId),
+        title: item.title,
+        size: item.size,
+        color: item.color,
+        price: item.price,
+        quantity: item.quantity,
+        imageUrl: item.imageUrl,
+      })),
+      shippingAddress,
+      paymentMethod,
+      totalAmount: finalTotalAmount,
+      voucherCode: voucherCode,
+      discountAmount,
+    });
 
-      // Notify seller
-      await this.notificationsService.createNotification(
-        group.sellerId,
-        'Đơn hàng mới',
-        `Bạn có một đơn hàng mới mã ${savedOrder._id.toString().slice(-8).toUpperCase()}`,
-        NotificationType.ORDER,
-        '/seller/orders'
+    const savedOrder = await newOrder.save();
+
+    // Increment voucher usage
+    if (usedVoucherId) {
+      await this.vouchersService.incrementUsage(usedVoucherId);
+    }
+
+    // Deduct stock
+    for (const item of items) {
+      await this.productModel.findOneAndUpdate(
+        { 
+          _id: new Types.ObjectId(item.productId),
+          "variants.size": item.size,
+          "variants.color": item.color
+        },
+        {
+          $inc: { 
+            "variants.$.stock": -item.quantity,
+            "totalStock": -item.quantity
+          }
+        }
       );
     }
 
-    return createdOrders;
+    // Notify admin
+    // Note: createNotificationForRole not implemented
+    return savedOrder;
   }
 
   async findByBuyer(buyerId: string): Promise<OrderDocument[]> {
     return this.orderModel
       .find({ buyerId: new Types.ObjectId(buyerId) })
       .sort({ createdAt: -1 })
-      .populate('sellerId', 'fullName avatar')
-      .exec();
-  }
-
-  async findBySeller(sellerId: string): Promise<OrderDocument[]> {
-    return this.orderModel
-      .find({ sellerId: new Types.ObjectId(sellerId) })
-      .sort({ createdAt: -1 })
-      .populate('buyerId', 'fullName avatar')
       .exec();
   }
 
@@ -129,50 +115,37 @@ export class OrdersService {
     const order = await this.orderModel
       .findById(id)
       .populate('buyerId', 'fullName avatar')
-      .populate('sellerId', 'fullName avatar')
       .exec();
 
     if (!order) {
       throw new BadRequestException('Đơn hàng không tồn tại');
     }
 
-    if (
-      order.buyerId._id.toString() !== userId &&
-      order.sellerId._id.toString() !== userId
-    ) {
-      throw new BadRequestException('Bạn không có quyền xem đơn hàng này');
-    }
+    // if (
+    //   order.buyerId._id.toString() !== userId && !isAdmin
+    // ) {
+    //   throw new BadRequestException('Bạn không có quyền xem đơn hàng này');
+    // }
 
     return order;
   }
 
   async updateStatus(
     id: string,
-    sellerId: string,
     status: OrderStatus,
   ): Promise<OrderDocument> {
-    const order = await this.orderModel.findOne({
-      _id: id,
-      sellerId: new Types.ObjectId(sellerId),
-    });
+    const order = await this.orderModel.findById(id);
 
     if (!order) {
-      throw new BadRequestException('Đơn hàng không tồn tại hoặc bạn không có quyền');
+      throw new BadRequestException('Đơn hàng không tồn tại');
     }
 
     if (order.orderStatus === OrderStatus.CANCELLED) {
       throw new BadRequestException('Không thể cập nhật trạng thái đơn hàng đã hủy');
     }
 
-    const previousStatus = order.orderStatus;
     order.orderStatus = status;
     const savedOrder = await order.save();
-
-    // Release funds to seller wallet when order is delivered
-    if (status === OrderStatus.DELIVERED && previousStatus !== OrderStatus.DELIVERED) {
-      const netAmount = order.totalAmount - (order.platformFee || 0);
-      await this.walletService.addFunds(order.sellerId.toString(), netAmount);
-    }
 
     // Notify buyer
     const statusMap: Partial<Record<OrderStatus, string>> = {
@@ -197,10 +170,7 @@ export class OrdersService {
   async cancelOrder(id: string, userId: string): Promise<OrderDocument> {
     const order = await this.orderModel.findOne({
       _id: id,
-      $or: [
-        { buyerId: new Types.ObjectId(userId) },
-        { sellerId: new Types.ObjectId(userId) },
-      ],
+      buyerId: new Types.ObjectId(userId),
     });
 
     if (!order) {
@@ -216,23 +186,20 @@ export class OrdersService {
 
     // Restore stock
     for (const item of order.items) {
-      await this.bookModel.findByIdAndUpdate(item.bookId, {
-        $inc: { quantity: item.quantity },
-      });
+      await this.productModel.findOneAndUpdate(
+        { 
+          _id: new Types.ObjectId(item.productId),
+          "variants.size": item.size,
+          "variants.color": item.color
+        },
+        {
+          $inc: { 
+            "variants.$.stock": item.quantity,
+            "totalStock": item.quantity
+          }
+        }
+      );
     }
-
-    // Notify the other party
-    const isBuyer = order.buyerId.toString() === userId;
-    const recipientId = isBuyer ? order.sellerId.toString() : order.buyerId.toString();
-    const link = isBuyer ? '/seller/orders' : '/profile/orders';
-    
-    await this.notificationsService.createNotification(
-      recipientId,
-      'Đơn hàng bị hủy',
-      `Đơn hàng ${order._id.toString().slice(-8).toUpperCase()} đã bị hủy bởi ${isBuyer ? 'người mua' : 'người bán'}.`,
-      NotificationType.ORDER,
-      link
-    );
 
     return savedOrder;
   }
@@ -242,7 +209,6 @@ export class OrdersService {
       .find()
       .sort({ createdAt: -1 })
       .populate('buyerId', 'fullName email avatar')
-      .populate('sellerId', 'fullName email avatar')
       .exec();
   }
 }

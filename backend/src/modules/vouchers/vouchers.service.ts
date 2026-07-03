@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { Voucher, VoucherDocument, DiscountType } from './schemas/voucher.schema';
 import { CreateVoucherDto } from './dto/create-voucher.dto';
 import { ValidateVoucherDto } from './dto/validate-voucher.dto';
@@ -11,7 +11,7 @@ export class VouchersService {
     @InjectModel(Voucher.name) private voucherModel: Model<VoucherDocument>,
   ) {}
 
-  async create(createVoucherDto: CreateVoucherDto, sellerId?: string): Promise<VoucherDocument> {
+  async create(createVoucherDto: CreateVoucherDto): Promise<VoucherDocument> {
     const existing = await this.voucherModel.findOne({ code: createVoucherDto.code.toUpperCase() });
     if (existing) {
       throw new BadRequestException('Mã khuyến mãi này đã tồn tại');
@@ -20,7 +20,6 @@ export class VouchersService {
     const newVoucher = new this.voucherModel({
       ...createVoucherDto,
       code: createVoucherDto.code.toUpperCase(),
-      sellerId: sellerId ? new Types.ObjectId(sellerId) : null,
     });
 
     return newVoucher.save();
@@ -29,7 +28,6 @@ export class VouchersService {
   async findAll(): Promise<any[]> {
     return this.voucherModel
       .find()
-      .populate('sellerId', 'fullName sellerProfile.shopName')
       .sort({ createdAt: -1 })
       .lean()
       .exec();
@@ -44,22 +42,10 @@ export class VouchersService {
     return voucher.save();
   }
 
-  async findBySeller(sellerId: string): Promise<VoucherDocument[]> {
-    return this.voucherModel
-      .find({ sellerId: new Types.ObjectId(sellerId) })
-      .sort({ createdAt: -1 })
-      .exec();
-  }
-
-  async findActiveBySeller(sellerId: string): Promise<VoucherDocument[]> {
+  async findActive(): Promise<VoucherDocument[]> {
     const now = new Date();
     return this.voucherModel
       .find({
-        $or: [
-          { sellerId: new Types.ObjectId(sellerId) },
-          { sellerId: null },
-          { sellerId: { $exists: false } }
-        ],
         isActive: true,
         startDate: { $lte: now },
         endDate: { $gte: now },
@@ -69,7 +55,7 @@ export class VouchersService {
   }
 
   async validateVoucher(validateDto: ValidateVoucherDto): Promise<{ valid: boolean; discountAmount: number; voucher: VoucherDocument }> {
-    const { code, orderValue, sellerId } = validateDto;
+    const { code, orderValue } = validateDto;
     
     const voucher = await this.voucherModel.findOne({ code: code.toUpperCase() });
     if (!voucher) {
@@ -93,11 +79,6 @@ export class VouchersService {
       throw new BadRequestException(`Đơn hàng phải từ ${voucher.minOrderValue.toLocaleString()}đ để áp dụng mã này`);
     }
 
-    // If it's a seller specific voucher, check if seller matches
-    if (voucher.sellerId && voucher.sellerId.toString() !== sellerId) {
-      throw new BadRequestException('Mã khuyến mãi này không áp dụng cho shop này');
-    }
-
     let discountAmount = 0;
     if (voucher.discountType === DiscountType.FIXED) {
       discountAmount = voucher.discountValue;
@@ -108,7 +89,6 @@ export class VouchersService {
       }
     }
 
-    // Cap discount to orderValue
     if (discountAmount > orderValue) {
       discountAmount = orderValue;
     }

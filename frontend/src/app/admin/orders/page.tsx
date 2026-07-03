@@ -7,9 +7,7 @@ import { formatPrice } from "@/lib/utils";
 interface Order {
   _id: string;
   buyerId: { fullName: string; email: string };
-  sellerId: { fullName: string; email: string };
   totalAmount: number;
-  platformFee: number;
   orderStatus: string;
   paymentMethod: string;
   createdAt: string;
@@ -33,6 +31,17 @@ export default function AdminOrdersPage() {
     fetchOrders();
   }, []);
 
+  const handleUpdateStatus = async (orderId: string, newStatus: string) => {
+    try {
+      await api.patch(`/orders/${orderId}/status`, { status: newStatus });
+      setOrders(orders.map(o => o._id === orderId ? { ...o, orderStatus: newStatus } : o));
+      alert("Cập nhật trạng thái thành công!");
+    } catch (error) {
+      console.error(error);
+      alert("Cập nhật thất bại");
+    }
+  };
+
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
       <h2 className="text-xl font-bold mb-6">Quản lý Đơn hàng toàn hệ thống</h2>
@@ -46,12 +55,10 @@ export default function AdminOrdersPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="py-3 px-4 text-gray-600 font-medium">Mã ĐH</th>
-                <th className="py-3 px-4 text-gray-600 font-medium">Khách hàng</th>
-                <th className="py-3 px-4 text-gray-600 font-medium">Shop (Người bán)</th>
-                <th className="py-3 px-4 text-gray-600 font-medium">Trạng thái</th>
-                <th className="py-3 px-4 text-gray-600 font-medium text-right">Tổng tiền</th>
-                <th className="py-3 px-4 text-gray-600 font-medium text-right">Phí sàn (15%)</th>
+                <th className="py-3 px-4 text-muted-foreground font-medium">Mã ĐH</th>
+                <th className="py-3 px-4 text-muted-foreground font-medium">Khách hàng</th>
+                <th className="py-3 px-4 text-muted-foreground font-medium text-right">Tổng tiền</th>
+                <th className="py-3 px-4 text-muted-foreground font-medium">Cập nhật trạng thái</th>
               </tr>
             </thead>
             <tbody>
@@ -59,19 +66,23 @@ export default function AdminOrdersPage() {
                 <tr key={order._id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                   <td className="py-4 px-4 font-mono text-sm">{order._id.slice(-8).toUpperCase()}</td>
                   <td className="py-4 px-4">
-                    <p className="font-medium text-sm">{order.buyerId?.fullName}</p>
-                    <p className="text-xs text-gray-500">{order.buyerId?.email}</p>
+                    <p className="font-medium text-sm">{order.buyerId?.fullName || 'N/A'}</p>
+                    <p className="text-xs text-muted-foreground">{order.buyerId?.email || 'N/A'}</p>
                   </td>
+                  <td className="py-4 px-4 text-right font-bold text-primary">{formatPrice(order.totalAmount)}</td>
                   <td className="py-4 px-4">
-                    <p className="font-medium text-sm">{order.sellerId?.fullName}</p>
+                    <select
+                      value={order.orderStatus}
+                      onChange={(e) => handleUpdateStatus(order._id, e.target.value)}
+                      className="border border-border rounded px-2 py-1 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                    >
+                      <option value="PENDING">Chờ xử lý</option>
+                      <option value="PROCESSING">Đang chuẩn bị hàng</option>
+                      <option value="SHIPPED">Đang giao</option>
+                      <option value="DELIVERED">Đã giao (Thành công)</option>
+                      <option value="CANCELLED">Đã hủy</option>
+                    </select>
                   </td>
-                  <td className="py-4 px-4">
-                    <span className="px-2 py-1 bg-gray-100 rounded text-xs font-medium text-gray-700">
-                      {order.orderStatus}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4 text-right font-bold text-gray-900">{formatPrice(order.totalAmount)}</td>
-                  <td className="py-4 px-4 text-right font-bold text-orange-500">{formatPrice(order.platformFee)}</td>
                 </tr>
               ))}
             </tbody>

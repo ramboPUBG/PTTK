@@ -7,8 +7,8 @@ export type ReviewDocument = Review & Document;
 export class Review {
   _id: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true, index: true })
-  bookId: Types.ObjectId;
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true, index: true })
+  productId: Types.ObjectId;
 
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true })
   buyerId: Types.ObjectId;
@@ -25,5 +25,5 @@ export class Review {
 
 export const ReviewSchema = SchemaFactory.createForClass(Review);
 
-// Composite unique index to prevent multiple reviews from the same buyer for the same book in the same order
-ReviewSchema.index({ orderId: 1, bookId: 1 }, { unique: true });
+// Composite unique index to prevent multiple reviews from the same buyer for the same product in the same order
+ReviewSchema.index({ orderId: 1, productId: 1 }, { unique: true });

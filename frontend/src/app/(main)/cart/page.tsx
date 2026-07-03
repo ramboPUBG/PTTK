@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { useCartStore } from "@/stores/cartStore";
-import { getBookImageUrl } from "@/types";
+import { getProductImageUrl } from "@/types";
 
 export default function CartPage() {
   const router = useRouter();
@@ -34,17 +34,17 @@ export default function CartPage() {
   }, [fetchCart, hasHydrated, isAuthenticated, router]);
 
   const selectedItems = useMemo(
-    () => cart.flatMap((group) => group.items).filter((item) => item.selected),
+    () => cart.filter((item) => item.selected),
     [cart],
   );
 
   const totalAmount = selectedItems.reduce(
-    (sum, item) => sum + item.bookId.sellingPrice * item.quantity,
+    (sum, item) => sum + item.productId.sellingPrice * item.quantity,
     0,
   );
   const totalOriginalAmount = selectedItems.reduce(
     (sum, item) =>
-      sum + (item.bookId.originalPrice || item.bookId.sellingPrice) * item.quantity,
+      sum + (item.productId.originalPrice || item.productId.sellingPrice) * item.quantity,
     0,
   );
   const discount = totalOriginalAmount - totalAmount;
@@ -61,30 +61,27 @@ export default function CartPage() {
     }
   };
 
-  const handleToggleSeller = (sellerIndex: number, checked: boolean) => {
-    cart[sellerIndex]?.items.forEach((item) => toggleItemSelection(item._id, checked));
+  const handleToggleAll = (checked: boolean) => {
+    cart.forEach((item) => toggleItemSelection(item._id, checked));
   };
 
   const handleCheckout = () => {
-    const orderGroups = cart
-      .map((group) => ({
-        sellerId: group.sellerId?._id || "",
-        sellerName: group.sellerId?.fullName || "Người bán",
-        items: group.items
-          .filter((item) => item.selected)
-          .map((item) => ({
-            cartItemId: item._id,
-            id: item.bookId._id,
-            title: item.bookId.title,
-            price: item.bookId.sellingPrice,
-            quantity: item.quantity,
-            imageUrl: getBookImageUrl(item.bookId),
-          })),
-      }))
-      .filter((group) => group.sellerId && group.items.length > 0);
+    if (selectedItems.length === 0) return;
+    
+    const checkoutGroup = [{
+      items: selectedItems.map((item) => ({
+        cartItemId: item._id,
+        id: item.productId._id,
+        title: item.productId.title,
+        price: item.productId.sellingPrice,
+        quantity: item.quantity,
+        size: item.size,
+        color: item.color,
+        imageUrl: getProductImageUrl(item.productId),
+      })),
+    }];
 
-    if (orderGroups.length === 0) return;
-    localStorage.setItem("checkout_session", JSON.stringify(orderGroups));
+    localStorage.setItem("checkout_session", JSON.stringify(checkoutGroup));
     router.push("/checkout");
   };
 
@@ -97,6 +94,9 @@ export default function CartPage() {
       </div>
     );
   }
+
+  const allChecked = cart.length > 0 && selectedItems.length === cart.length;
+  const someChecked = selectedItems.length > 0 && !allChecked;
 
   return (
     <div className="min-h-screen bg-muted/30 pb-16">
@@ -112,145 +112,145 @@ export default function CartPage() {
             <ShoppingBag className="mb-5 h-16 w-16 text-muted-foreground/40" />
             <h2 className="mb-2 text-xl font-bold text-foreground">Giỏ hàng trống</h2>
             <p className="mb-6 max-w-md text-muted-foreground">
-              Bạn chưa có sản phẩm nào trong giỏ hàng. Hãy khám phá thêm sách phù hợp với mình.
+              Bạn chưa có sản phẩm nào trong giỏ hàng. Hãy khám phá thêm thời trang phù hợp với mình.
             </p>
-            <Button onClick={() => router.push("/books")} size="lg">
+            <Button onClick={() => router.push("/products")} size="lg">
               Tiếp tục mua sắm
             </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-6 lg:flex-row">
             <div className="flex flex-1 flex-col gap-4">
-              {cart.map((group, idx) => {
-                const checkedCount = group.items.filter((item) => item.selected).length;
-                const allChecked = checkedCount === group.items.length && group.items.length > 0;
-                const someChecked = checkedCount > 0 && !allChecked;
+              <section className="rounded-lg border border-border bg-white p-4 md:p-5">
+                <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
+                  <input
+                    type="checkbox"
+                    checked={allChecked}
+                    ref={(input) => {
+                      if (input) input.indeterminate = someChecked;
+                    }}
+                    onChange={(event) => handleToggleAll(event.target.checked)}
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                    aria-label="Chọn tất cả sản phẩm"
+                  />
+                  <div className="font-semibold text-foreground">
+                    Tất cả sản phẩm ({cart.length})
+                  </div>
+                </div>
 
-                return (
-                  <section key={group.sellerId?._id || idx} className="rounded-lg border border-border bg-white p-4 md:p-5">
-                    <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
-                      <input
-                        type="checkbox"
-                        checked={allChecked}
-                        ref={(input) => {
-                          if (input) input.indeterminate = someChecked;
-                        }}
-                        onChange={(event) => handleToggleSeller(idx, event.target.checked)}
-                        className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                        aria-label={`Chọn tất cả sản phẩm của ${group.sellerId?.fullName || "người bán"}`}
-                      />
-                      <div className="font-semibold text-foreground">
-                        {group.sellerId?.fullName || "Người bán"}
-                      </div>
-                    </div>
+                <div className="flex flex-col gap-5">
+                  {cart.map((item) => {
+                    const variant = item.productId.variants?.find(v => v.size === item.size && v.color === item.color);
+                    const maxStock = variant ? variant.stock : 0;
+                    
+                    return (
+                      <div key={item._id} className="grid grid-cols-[auto_80px_1fr] gap-3 sm:grid-cols-[auto_96px_1fr] sm:gap-4">
+                        <div className="pt-2">
+                          <input
+                            type="checkbox"
+                            checked={item.selected || false}
+                            onChange={(event) => toggleItemSelection(item._id, event.target.checked)}
+                            className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                            aria-label={`Chọn ${item.productId.title}`}
+                          />
+                        </div>
 
-                    <div className="flex flex-col gap-5">
-                      {group.items.map((item) => (
-                        <div key={item._id} className="grid grid-cols-[auto_80px_1fr] gap-3 sm:grid-cols-[auto_96px_1fr] sm:gap-4">
-                          <div className="pt-2">
-                            <input
-                              type="checkbox"
-                              checked={item.selected || false}
-                              onChange={(event) => toggleItemSelection(item._id, event.target.checked)}
-                              className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
-                              aria-label={`Chọn ${item.bookId.title}`}
+                        <Link
+                          href={`/products/${item.productId._id}`}
+                          className="relative h-24 overflow-hidden rounded-md border border-border bg-muted sm:h-32"
+                        >
+                          {getProductImageUrl(item.productId) ? (
+                            <Image
+                              src={getProductImageUrl(item.productId)}
+                              alt={item.productId.title}
+                              fill
+                              sizes="(max-width: 640px) 80px, 96px"
+                              className="object-cover"
+                              unoptimized
                             />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                              Không có ảnh
+                            </div>
+                          )}
+                        </Link>
+
+                        <div className="flex min-w-0 flex-col">
+                          <div className="flex items-start justify-between gap-3">
+                            <Link
+                              href={`/products/${item.productId._id}`}
+                              className="line-clamp-2 font-semibold text-foreground hover:text-primary"
+                            >
+                              {item.productId.title}
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleRemove(item._id)}
+                              className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                              aria-label="Xóa sản phẩm"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
                           </div>
 
-                          <Link
-                            href={`/books/${item.bookId._id}`}
-                            className="relative h-24 overflow-hidden rounded-md border border-border bg-muted sm:h-32"
-                          >
-                            {getBookImageUrl(item.bookId) ? (
-                              <Image
-                                src={getBookImageUrl(item.bookId)}
-                                alt={item.bookId.title}
-                                fill
-                                sizes="(max-width: 640px) 80px, 96px"
-                                className="object-cover"
-                                unoptimized
-                              />
-                            ) : (
-                              <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                                Không có ảnh
-                              </div>
+                          <div className="mt-2 flex items-center gap-2">
+                            {item.color && (
+                              <Badge variant="secondary" className="bg-secondary/10 text-secondary border-none font-medium">
+                                Màu: {item.color}
+                              </Badge>
                             )}
-                          </Link>
+                            {item.size && (
+                              <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-medium">
+                                Size: {item.size}
+                              </Badge>
+                            )}
+                            <div className="text-xs font-medium text-green-600">
+                              Còn {maxStock} sản phẩm
+                            </div>
+                          </div>
 
-                          <div className="flex min-w-0 flex-col">
-                            <div className="flex items-start justify-between gap-3">
-                              <Link
-                                href={`/books/${item.bookId._id}`}
-                                className="line-clamp-2 font-semibold text-foreground hover:text-primary"
-                              >
-                                {item.bookId.title}
-                              </Link>
+                          <div className="mt-auto flex flex-col gap-3 pt-4 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                              <div className="text-lg font-bold text-primary">
+                                {formatPrice(item.productId.sellingPrice)}
+                              </div>
+                              {item.productId.originalPrice && item.productId.originalPrice > item.productId.sellingPrice && (
+                                <div className="text-xs text-muted-foreground line-through">
+                                  {formatPrice(item.productId.originalPrice)}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="flex h-9 w-fit items-center rounded-md border border-border">
                               <button
                                 type="button"
-                                onClick={() => handleRemove(item._id)}
-                                className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                                aria-label="Xóa sản phẩm"
+                                onClick={() => handleUpdateQuantity(item._id, item.quantity, -1)}
+                                className="h-full px-3 hover:bg-muted disabled:opacity-40"
+                                disabled={item.quantity <= 1}
+                                aria-label="Giảm số lượng"
                               >
-                                <Trash2 className="h-4 w-4" />
+                                -
                               </button>
-                            </div>
-
-                            <div className="mt-2">
-                              <Badge variant="secondary" className="bg-muted font-normal">
-                                {item.bookId.condition === "new"
-                                  ? "Mới"
-                                  : item.bookId.condition === "like_new"
-                                    ? "Như mới"
-                                    : "Đã qua sử dụng"}
-                              </Badge>
-                              <div className="mt-2 text-xs font-medium text-green-600">
-                                Còn {item.bookId.quantity ?? 0} cuốn
+                              <div className="h-full w-11 border-x border-border text-center text-sm font-medium leading-9">
+                                {item.quantity}
                               </div>
-                            </div>
-
-                            <div className="mt-auto flex flex-col gap-3 pt-4 sm:flex-row sm:items-end sm:justify-between">
-                              <div>
-                                <div className="text-lg font-bold text-primary">
-                                  {formatPrice(item.bookId.sellingPrice)}
-                                </div>
-                                {item.bookId.originalPrice > item.bookId.sellingPrice && (
-                                  <div className="text-xs text-muted-foreground line-through">
-                                    {formatPrice(item.bookId.originalPrice)}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="flex h-9 w-fit items-center rounded-md border border-border">
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateQuantity(item._id, item.quantity, -1)}
-                                  className="h-full px-3 hover:bg-muted disabled:opacity-40"
-                                  disabled={item.quantity <= 1}
-                                  aria-label="Giảm số lượng"
-                                >
-                                  -
-                                </button>
-                                <div className="h-full w-11 border-x border-border text-center text-sm font-medium leading-9">
-                                  {item.quantity}
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleUpdateQuantity(item._id, item.quantity, 1)}
-                                  className="h-full px-3 hover:bg-muted"
-                                  disabled={item.quantity >= (item.bookId.quantity ?? 0)}
-                                  aria-label="Tăng số lượng"
-                                >
-                                  +
-                                </button>
-                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateQuantity(item._id, item.quantity, 1)}
+                                className="h-full px-3 hover:bg-muted"
+                                disabled={item.quantity >= maxStock}
+                                aria-label="Tăng số lượng"
+                              >
+                                +
+                              </button>
                             </div>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             </div>
 
             <aside className="w-full flex-shrink-0 lg:w-80">

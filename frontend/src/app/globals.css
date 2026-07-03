@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f7f7;
-  --foreground: #171717;
-  --primary: #f26522; /* Oreka-like orange */
+  --background: #ffffff;
+  --foreground: #111111;
+  --primary: #000000; /* Deep black for fashion */
   --primary-foreground: #ffffff;
-  --secondary: #1a47b8; /* Oreka-like blue */
+  --secondary: #d4af37; /* Gold accent */
   --secondary-foreground: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --border: #e2e8f0;
-  --radius: 0.5rem;
+  --muted: #f8f9fa; /* Soft cream/gray */
+  --muted-foreground: #6c757d;
+  --border: #e9ecef;
+  --radius: 0.25rem; /* Sharper corners for fashion */
 }
 
 @theme inline {
@@ -30,7 +30,26 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-be-vietnam), 'Be Vietnam Pro', system-ui, sans-serif;
+  font-family: var(--font-be-vietnam), 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+  .animate-slide-up {
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }

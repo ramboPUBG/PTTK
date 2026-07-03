@@ -4,14 +4,14 @@ import { ReviewsService } from './reviews.service';
 import { ReviewsController } from './reviews.controller';
 import { Review, ReviewSchema } from './schemas/review.schema';
 import { Order, OrderSchema } from '../orders/schemas/order.schema';
-import { Book, BookSchema } from '../books/schemas/book.schema';
+import { Product, ProductSchema } from '../products/schemas/product.schema';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: Review.name, schema: ReviewSchema },
       { name: Order.name, schema: OrderSchema },
-      { name: Book.name, schema: BookSchema },
+      { name: Product.name, schema: ProductSchema },
     ]),
   ],
   controllers: [ReviewsController],

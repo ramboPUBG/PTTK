@@ -1,8 +1,16 @@
-import { IsMongoId, IsNumber, IsOptional, Min } from 'class-validator';
+import { IsMongoId, IsNumber, IsOptional, Min, IsString, IsNotEmpty } from 'class-validator';
 
 export class AddToCartDto {
   @IsMongoId()
-  bookId: string;
+  productId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  size: string;
+
+  @IsString()
+  @IsNotEmpty()
+  color: string;
 
   @IsOptional()
   @IsNumber()

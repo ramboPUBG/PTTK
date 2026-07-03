@@ -4,9 +4,7 @@ import { Document, Types } from 'mongoose';
 export type UserDocument = User & Document;
 
 export enum UserRole {
-  BUYER = 'buyer',
-  SELLER = 'seller',
-  INSPECTOR = 'inspector',
+  CUSTOMER = 'customer',
   ADMIN = 'admin',
 }
 
@@ -14,42 +12,6 @@ export enum UserStatus {
   ACTIVE = 'active',
   LOCKED = 'locked',
   PENDING = 'pending',
-}
-
-@Schema({ _id: false })
-export class BankAccount {
-  @Prop()
-  bankName: string;
-
-  @Prop()
-  accountNumber: string;
-
-  @Prop()
-  accountHolder: string;
-}
-
-@Schema({ _id: false })
-export class SellerProfile {
-  @Prop({ default: '' })
-  shopName: string;
-
-  @Prop({ default: '' })
-  description: string;
-
-  @Prop({ default: 0 })
-  rating: number;
-
-  @Prop({ default: 0 })
-  totalReviews: number;
-
-  @Prop({ default: 0 })
-  totalSold: number;
-
-  @Prop({ default: false })
-  isVerified: boolean;
-
-  @Prop({ type: BankAccount })
-  bankAccount: BankAccount;
 }
 
 @Schema({ timestamps: true, collection: 'users' })
@@ -71,7 +33,7 @@ export class User {
   @Prop({ default: '' })
   avatar: string;
 
-  @Prop({ enum: UserRole, default: UserRole.BUYER })
+  @Prop({ enum: UserRole, default: UserRole.CUSTOMER })
   role: UserRole;
 
   @Prop({ enum: UserStatus, default: UserStatus.ACTIVE })
@@ -79,9 +41,6 @@ export class User {
 
   @Prop()
   googleId: string;
-
-  @Prop({ type: SellerProfile })
-  sellerProfile: SellerProfile;
 
   @Prop({ select: false })
   refreshToken: string;

@@ -7,7 +7,4 @@ export class ValidateVoucherDto {
   @IsNumber()
   @Min(0)
   orderValue: number;
-
-  @IsString()
-  sellerId: string;
 }

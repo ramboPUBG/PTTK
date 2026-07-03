@@ -19,6 +19,12 @@ export class Category {
   @Prop({ default: '' })
   icon: string;
 
+  @Prop({ default: '' })
+  banner: string;
+
+  @Prop({ enum: ['men', 'women', 'unisex', 'kids', 'all'], default: 'all' })
+  gender: string;
+
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Category', default: null })
   parentId: Types.ObjectId | null;
 

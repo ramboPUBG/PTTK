@@ -1,9 +1,9 @@
 import { IsNotEmpty, IsString, IsNumber, Min, Max, IsMongoId } from 'class-validator';
 
 export class CreateReviewDto {
-  @IsNotEmpty({ message: 'Mã sách không được để trống' })
-  @IsMongoId({ message: 'Mã sách không hợp lệ' })
-  bookId: string;
+  @IsNotEmpty({ message: 'Mã sản phẩm không được để trống' })
+  @IsMongoId({ message: 'Mã sản phẩm không hợp lệ' })
+  productId: string;
 
   @IsNotEmpty({ message: 'Mã đơn hàng không được để trống' })
   @IsMongoId({ message: 'Mã đơn hàng không hợp lệ' })

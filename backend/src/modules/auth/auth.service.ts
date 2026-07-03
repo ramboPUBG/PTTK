@@ -62,7 +62,7 @@ export class AuthService {
       password: dto.password,
       fullName: dto.fullName,
       phone: dto.phone,
-      role: UserRole.BUYER,
+      role: UserRole.CUSTOMER,
     });
 
     const tokens = await this.generateTokens(user);
@@ -140,7 +140,7 @@ export class AuthService {
           fullName: googlePayload.name,
           avatar: googlePayload.picture,
           googleId: googlePayload.sub,
-          role: UserRole.BUYER,
+          role: UserRole.CUSTOMER,
         });
       }
     }

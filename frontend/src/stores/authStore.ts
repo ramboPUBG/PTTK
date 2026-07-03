@@ -7,7 +7,7 @@ const createNoopStorage = () => ({
   removeItem: () => undefined,
 });
 
-export type UserRole = 'buyer' | 'seller' | 'inspector' | 'admin';
+export type UserRole = 'customer' | 'admin';
 
 export interface User {
   _id: string;

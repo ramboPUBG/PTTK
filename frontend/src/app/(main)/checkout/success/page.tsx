@@ -57,7 +57,7 @@ function CheckoutSuccessContent() {
           {isVnpay ? (
             isVnpaySuccess ? (
               <p className="text-muted-foreground mb-8 text-lg">
-                Cảm ơn bạn đã mua sách tại Sách cũ. Đơn hàng của bạn đã được thanh toán online thành công qua VNPAY với số tiền <strong>{formatPrice(vnp_Amount)}</strong> và đang chờ xử lý giao hàng.
+                Cảm ơn bạn đã mua sắm tại Fashion Shop. Đơn hàng của bạn đã được thanh toán online thành công qua VNPAY với số tiền <strong>{formatPrice(vnp_Amount)}</strong> và đang chờ xử lý giao hàng.
               </p>
             ) : (
               <p className="text-muted-foreground mb-8 text-lg">
@@ -66,7 +66,7 @@ function CheckoutSuccessContent() {
             )
           ) : (
             <p className="text-muted-foreground mb-8 text-lg">
-              Cảm ơn bạn đã mua sắm tại Sách cũ. Đơn hàng của bạn đã được ghi nhận và đang chờ xử lý.
+              Cảm ơn bạn đã mua sắm tại Fashion Shop. Đơn hàng của bạn đã được ghi nhận và đang chờ xử lý.
             </p>
           )}
 
@@ -90,12 +90,12 @@ function CheckoutSuccessContent() {
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground mb-1">Tên tài khoản</div>
-                  <div className="font-bold text-foreground">CONG TY TNHH SÁCH CŨ</div>
+                  <div className="font-bold text-foreground">CONG TY TNHH FASHION SHOP</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground mb-1">Nội dung chuyển khoản</div>
                   <div className="font-bold text-foreground font-mono bg-muted px-2 py-1 rounded inline-block text-sm">
-                    SÁCH CŨ {transferCode}
+                    FASHION {transferCode}
                   </div>
                 </div>
               </div>

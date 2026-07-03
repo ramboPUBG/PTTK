@@ -16,11 +16,7 @@ export class CartService {
     let cart = await this.cartModel
       .findOne({ userId: new Types.ObjectId(userId) })
       .populate({
-        path: 'items.bookId',
-        populate: {
-          path: 'sellerId',
-          select: 'fullName _id',
-        },
+        path: 'items.productId',
       });
 
     if (!cart) {
@@ -30,42 +26,27 @@ export class CartService {
       });
     }
 
-    // Format the response into groups by sellerId
-    const groupsMap = new Map<string, any>();
-
-    for (const item of cart.items) {
-      const book = item.bookId as any; // Cast to access populated fields
-      if (!book) continue;
-
-      const seller = book.sellerId;
-      if (!seller) continue;
-
-      const sellerIdStr = seller._id.toString();
-
-      if (!groupsMap.has(sellerIdStr)) {
-        groupsMap.set(sellerIdStr, {
-          sellerId: {
-            _id: seller._id,
-            fullName: seller.fullName,
-          },
-          items: [],
-        });
-      }
-
-      groupsMap.get(sellerIdStr).items.push({
-        _id: (item as any)._id,
-        bookId: book,
-        quantity: item.quantity,
-      });
-    }
-
     return {
-      itemsGroups: Array.from(groupsMap.values()),
+      itemsGroups: [
+        {
+          sellerId: {
+            _id: 'default-shop-id',
+            fullName: 'Fashion Shop',
+          },
+          items: cart.items.map((item: any) => ({
+            _id: item._id,
+            productId: item.productId,
+            size: item.size,
+            color: item.color,
+            quantity: item.quantity,
+          })),
+        },
+      ],
     };
   }
 
   async addItem(userId: string, addToCartDto: AddToCartDto) {
-    const { bookId, quantity } = addToCartDto;
+    const { productId, size, color, quantity } = addToCartDto;
 
     let cart = await this.cartModel.findOne({
       userId: new Types.ObjectId(userId),
@@ -79,14 +60,19 @@ export class CartService {
     }
 
     const existingItemIndex = cart.items.findIndex(
-      (item) => item.bookId.toString() === bookId,
+      (item) =>
+        item.productId.toString() === productId &&
+        item.size === size &&
+        item.color === color,
     );
 
     if (existingItemIndex > -1) {
       cart.items[existingItemIndex].quantity += quantity || 1;
     } else {
       cart.items.push({
-        bookId: new Types.ObjectId(bookId),
+        productId: new Types.ObjectId(productId),
+        size,
+        color,
         quantity: quantity || 1,
       });
     }

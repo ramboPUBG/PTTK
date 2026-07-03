@@ -25,11 +25,17 @@ export enum OrderStatus {
 
 @Schema({ _id: false })
 export class OrderItem {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true })
-  bookId: Types.ObjectId;
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true })
+  productId: Types.ObjectId;
 
   @Prop({ required: true })
   title: string;
+
+  @Prop({ required: true })
+  size: string;
+
+  @Prop({ required: true })
+  color: string;
 
   @Prop({ required: true })
   price: number;
@@ -60,9 +66,6 @@ export class Order {
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true })
   buyerId: Types.ObjectId;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true })
-  sellerId: Types.ObjectId;
-
   @Prop({ type: [OrderItem], required: true })
   items: OrderItem[];
 
@@ -80,9 +83,6 @@ export class Order {
 
   @Prop({ required: true })
   totalAmount: number;
-
-  @Prop({ default: 0 })
-  platformFee: number;
 
   @Prop({ required: false })
   voucherCode?: string;

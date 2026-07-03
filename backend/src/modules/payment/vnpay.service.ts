@@ -9,7 +9,7 @@ export class VnpayService {
   private readonly vnp_TmnCode = 'TJSRDT10';
   private readonly vnp_HashSecret = 'X0QZ0NP3JV9GZT1G13KP5CQC6W2VPOCG';
   private readonly vnp_Url = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
-  private readonly vnp_ReturnUrl = 'http://localhost:3000/checkout/success';
+  private readonly vnp_ReturnUrl = 'http://localhost:5000/api/payments/vnpay-return';
 
   constructor(
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
@@ -32,7 +32,7 @@ export class VnpayService {
       vnp_CurrCode: 'VND',
       vnp_IpAddr: ipAddress || '127.0.0.1',
       vnp_Locale: 'vn',
-      vnp_OrderInfo: `Thanh toan don hang tren Sách cũ`,
+      vnp_OrderInfo: `Thanh toan don hang tren Fashion Shop`,
       vnp_OrderType: 'other',
       vnp_ReturnUrl: this.vnp_ReturnUrl,
       vnp_TxnRef: txnRef,

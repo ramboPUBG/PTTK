@@ -5,8 +5,14 @@ export type CartDocument = Cart & Document;
 
 @Schema({ timestamps: true })
 export class CartItem {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true })
-  bookId: Types.ObjectId;
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true })
+  productId: Types.ObjectId;
+
+  @Prop({ required: true })
+  size: string;
+
+  @Prop({ required: true })
+  color: string;
 
   @Prop({ required: true, min: 1, default: 1 })
   quantity: number;

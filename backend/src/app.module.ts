@@ -5,7 +5,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { CategoriesModule } from './modules/categories/categories.module';
-import { BooksModule } from './modules/books/books.module';
+import { ProductsModule } from './modules/products/products.module';
 import { CartModule } from './modules/cart/cart.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
 import { OrdersModule } from './modules/orders/orders.module';
@@ -19,10 +19,16 @@ import { ReturnsModule } from './modules/returns/returns.module';
 import { StatisticsModule } from './modules/statistics/statistics.module';
 import { WalletModule } from './modules/wallet/wallet.module';
 import { WithdrawalModule } from './modules/withdrawal/withdrawal.module';
+
 import { PaymentModule } from './modules/payment/payment.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { MailModule } from './modules/mail/mail.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { ShippingModule } from './modules/shipping/shipping.module';
+import { BrandsModule } from './modules/brands/brands.module';
+import { BannersModule } from './modules/banners/banners.module';
+import { SizeGuideModule } from './modules/size-guide/size-guide.module';
 
 @Module({
   imports: [
@@ -59,7 +65,7 @@ import { MailModule } from './modules/mail/mail.module';
     AuthModule,
     UsersModule,
     CategoriesModule,
-    BooksModule,
+    ProductsModule,
     CartModule,
     WishlistModule,
     OrdersModule,
@@ -75,6 +81,11 @@ import { MailModule } from './modules/mail/mail.module';
     WithdrawalModule,
     PaymentModule,
     MailModule,
+    InventoryModule,
+    ShippingModule,
+    BrandsModule,
+    BannersModule,
+    SizeGuideModule,
   ],
 })
 export class AppModule {}

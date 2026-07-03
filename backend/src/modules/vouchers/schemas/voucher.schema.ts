@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import mongoose, { Document, Types } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export type VoucherDocument = Voucher & Document;
 
@@ -26,7 +26,7 @@ export class Voucher {
   minOrderValue: number;
 
   @Prop({ required: false })
-  maxDiscountValue?: number; // Only applicable for 'percent' type
+  maxDiscountValue?: number;
 
   @Prop({ required: true, default: Date.now })
   startDate: Date;
@@ -42,10 +42,6 @@ export class Voucher {
 
   @Prop({ required: true, default: true })
   isActive: boolean;
-
-  // Reference to Seller. If null/undefined, it's a global platform voucher (created by Admin).
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false })
-  sellerId: Types.ObjectId;
 }
 
 export const VoucherSchema = SchemaFactory.createForClass(Voucher);

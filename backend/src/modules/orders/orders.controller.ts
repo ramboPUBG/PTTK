@@ -22,13 +22,6 @@ export class OrdersController {
     return { success: true, data: orders };
   }
 
-  @Get('seller')
-  @UseGuards(JwtAuthGuard)
-  async findSellerOrders(@CurrentUser('_id') userId: string) {
-    const orders = await this.ordersService.findBySeller(userId);
-    return { success: true, data: orders };
-  }
-
   @Get('admin')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
@@ -53,34 +46,34 @@ export class OrdersController {
     @Body() createOrderDto: CreateOrderDto,
     @CurrentUser('_id') userId: string,
   ) {
-    const orders = await this.ordersService.createOrders(
+    const order = await this.ordersService.createOrders(
       createOrderDto,
       userId,
     );
     if (createOrderDto.paymentMethod === 'VNPAY') {
-      const paymentUrl = await this.vnpayService.createPaymentUrl(orders as any, '127.0.0.1');
+      const paymentUrl = await this.vnpayService.createPaymentUrl([order] as any, '127.0.0.1'); // vnpay service expects array
       return {
         success: true,
         message: 'Đặt hàng thành công, vui lòng thực hiện thanh toán',
         paymentUrl,
-        data: orders,
+        data: order,
       };
     }
     return {
       success: true,
       message: 'Đặt hàng thành công',
-      data: orders,
+      data: order,
     };
   }
 
   @Patch(':id/status')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   async updateStatus(
     @Param('id') id: string,
     @Body() updateStatusDto: UpdateOrderStatusDto,
-    @CurrentUser('_id') userId: string,
   ) {
-    const order = await this.ordersService.updateStatus(id, userId, updateStatusDto.status);
+    const order = await this.ordersService.updateStatus(id, updateStatusDto.status);
     return { success: true, message: 'Cập nhật trạng thái thành công', data: order };
   }
 

@@ -18,8 +18,6 @@ import {
   UpdateProfileDto,
   CreateAddressDto,
   UpdateAddressDto,
-  UpgradeToSellerDto,
-  UpdateSellerProfileDto,
   AdminQueryUsersDto,
 } from './dto';
 import type { UserDocument } from './schemas/user.schema';
@@ -44,39 +42,6 @@ export class UsersController {
   ) {
     const user = await this.usersService.updateProfile(userId, dto);
     return { success: true, data: user };
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Post('upgrade-to-seller')
-  async upgradeToSeller(
-    @CurrentUser('_id') userId: string,
-    @Body() dto: UpgradeToSellerDto,
-  ) {
-    const user = await this.usersService.upgradeToSeller(
-      userId,
-      dto.shopName,
-      dto.description,
-    );
-    return { success: true, data: user, message: 'Đã nâng cấp lên người bán' };
-  }
-
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('seller', 'admin')
-  @Patch('me/seller-profile')
-  async updateSellerProfile(
-    @CurrentUser('_id') userId: string,
-    @Body() dto: UpdateSellerProfileDto,
-  ) {
-    const user = await this.usersService.updateSellerProfile(userId, dto);
-    return { success: true, data: user, message: 'Đã cập nhật hồ sơ bán hàng' };
-  }
-
-  // ========== SELLER PUBLIC PROFILE ==========
-
-  @Get('sellers/:id')
-  async getSellerProfile(@Param('id') id: string) {
-    const seller = await this.usersService.getSellerProfile(id);
-    return { success: true, data: seller };
   }
 
   // ========== ADDRESSES ==========

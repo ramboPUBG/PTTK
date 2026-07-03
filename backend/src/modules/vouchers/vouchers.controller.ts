@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, UseGuards, Request, Param } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, UseGuards } from '@nestjs/common';
 import { VouchersService } from './vouchers.service';
 import { CreateVoucherDto } from './dto/create-voucher.dto';
 import { ValidateVoucherDto } from './dto/validate-voucher.dto';
@@ -10,43 +10,60 @@ import { Roles } from '../../common/decorators/roles.decorator';
 export class VouchersController {
   constructor(private readonly vouchersService: VouchersService) {}
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('seller', 'admin')
   @Post()
-  async create(@Body() createVoucherDto: CreateVoucherDto, @Request() req: any) {
-    // If Admin, they can create global vouchers without sellerId. For now, we bind to req.user._id if seller.
-    const sellerId = req.user.role === 'seller' ? req.user._id : undefined;
-    return this.vouchersService.create(createVoucherDto, sellerId);
-  }
-
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('seller')
-  @Get('seller')
-  async findBySeller(@Request() req: any) {
-    return this.vouchersService.findBySeller(req.user._id);
-  }
-
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
+  async create(
+    @Body() createVoucherDto: CreateVoucherDto,
+  ) {
+    const voucher = await this.vouchersService.create(createVoucherDto);
+    return {
+      success: true,
+      message: 'Tạo mã khuyến mãi thành công',
+      data: voucher,
+    };
+  }
+
   @Get('admin')
-  async findAll() {
-    return this.vouchersService.findAll();
-  }
-
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @Post('admin/:id/toggle')
-  async toggleActive(@Param('id') id: string) {
-    return this.vouchersService.toggleActive(id);
+  async findAll() {
+    const vouchers = await this.vouchersService.findAll();
+    return {
+      success: true,
+      data: vouchers,
+    };
   }
 
-  @Get('shop/:sellerId')
-  async findActiveByShop(@Param('sellerId') sellerId: string) {
-    return this.vouchersService.findActiveBySeller(sellerId);
+  @Get('active')
+  async findActive() {
+    const vouchers = await this.vouchersService.findActive();
+    return {
+      success: true,
+      data: vouchers,
+    };
+  }
+
+  @Patch(':id/toggle')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  async toggleActive(@Param('id') id: string) {
+    const voucher = await this.vouchersService.toggleActive(id);
+    return {
+      success: true,
+      message: voucher.isActive ? 'Đã bật mã khuyến mãi' : 'Đã tắt mã khuyến mãi',
+      data: voucher,
+    };
   }
 
   @Post('validate')
-  async validate(@Body() validateDto: ValidateVoucherDto) {
-    return this.vouchersService.validateVoucher(validateDto);
+  @UseGuards(JwtAuthGuard)
+  async validateVoucher(@Body() validateDto: ValidateVoucherDto) {
+    const result = await this.vouchersService.validateVoucher(validateDto);
+    return {
+      success: true,
+      message: 'Áp dụng mã khuyến mãi thành công',
+      data: result,
+    };
   }
 }

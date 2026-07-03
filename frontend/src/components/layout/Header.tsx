@@ -9,8 +9,9 @@ import { LayoutGrid, LogOut, UserRound, Package } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
 import { useAuthStore } from "@/stores/authStore";
 import api from "@/services/api";
-import { Book, getBookImageUrl } from "@/types";
+import { Product, getProductImageUrl } from "@/types";
 import { NotificationDropdown } from "./NotificationDropdown";
+import { formatPrice } from "@/lib/utils";
 
 const subscribeToHydration = () => () => {};
 const getClientSnapshot = () => true;
@@ -29,7 +30,7 @@ export function Header() {
   const { isAuthenticated, user, logout } = useAuthStore();
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm] = useDebounceValue(searchTerm, 300);
-  const [searchResults, setSearchResults] = useState<Book[]>([]);
+  const [searchResults, setSearchResults] = useState<Product[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
@@ -41,8 +42,8 @@ export function Header() {
     }
 
     api
-      .get(`/books/search?q=${encodeURIComponent(q)}&limit=8`)
-      .then((res: { data?: Book[] }) => setSearchResults(res.data || []))
+      .get(`/products/search?q=${encodeURIComponent(q)}&limit=8`)
+      .then((res: { data?: Product[] }) => setSearchResults(res.data || []))
       .catch(() => setSearchResults([]))
       .finally(() => setIsSearching(false));
   }, [debouncedSearchTerm]);
@@ -69,7 +70,7 @@ export function Header() {
     setSearchTerm("");
     setSearchResults([]);
     setShowDropdown(false);
-    router.push(`/books?q=${encodeURIComponent(q)}`);
+    router.push(`/products?q=${encodeURIComponent(q)}`);
   };
 
   const handleSearchSubmit = (e?: React.FormEvent) => {
@@ -86,7 +87,7 @@ export function Header() {
     <header className="bg-white border-b sticky top-0 z-50">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <span className="text-2xl font-bold text-primary">Sách cũ</span>
+          <span className="text-2xl font-bold text-primary">Fashion Shop</span>
         </Link>
 
         <div className="flex-1 max-w-xl mx-8 relative" ref={searchRef}>
@@ -106,7 +107,7 @@ export function Header() {
                 setShowDropdown(true);
               }}
               onFocus={() => setShowDropdown(true)}
-              placeholder="Tìm kiếm sách..."
+              placeholder="Tìm kiếm sản phẩm..."
               className="w-full h-10 pl-4 pr-10 rounded-full border border-border bg-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
             />
             <button
@@ -138,10 +139,10 @@ export function Header() {
                 </div>
               ) : searchResults.length > 0 ? (
                 <div className="py-2">
-                  {searchResults.map((book) => (
+                  {searchResults.map((product) => (
                     <Link
-                      key={book._id}
-                      href={`/books/${book._id}`}
+                      key={product._id}
+                      href={`/products/${product._id}`}
                       onClick={() => {
                         setSearchTerm("");
                         setShowDropdown(false);
@@ -149,10 +150,10 @@ export function Header() {
                       className="flex items-center gap-3 px-4 py-2 hover:bg-muted transition-colors"
                     >
                       <div className="relative w-10 h-14 bg-muted rounded overflow-hidden">
-                        {getBookImageUrl(book) && (
+                        {getProductImageUrl(product) && (
                           <Image
-                            src={getBookImageUrl(book)}
-                            alt={book.title}
+                            src={getProductImageUrl(product)}
+                            alt={product.title}
                             fill
                             sizes="40px"
                             className="object-cover"
@@ -162,16 +163,16 @@ export function Header() {
                       </div>
                       <div className="flex-1 overflow-hidden">
                         <div className="text-sm font-medium line-clamp-1">
-                          {book.title}
+                          {product.title}
                         </div>
-                        <div className="text-xs text-muted-foreground">
-                          {book.author}
+                        <div className="text-xs text-primary font-semibold">
+                          {formatPrice(product.sellingPrice)}
                         </div>
                       </div>
                     </Link>
                   ))}
                   <Link
-                    href={`/books?q=${encodeURIComponent(debouncedSearchTerm.trim())}`}
+                    href={`/products?q=${encodeURIComponent(debouncedSearchTerm.trim())}`}
                     onClick={() => {
                       setSearchTerm("");
                       setShowDropdown(false);
@@ -183,7 +184,7 @@ export function Header() {
                 </div>
               ) : (
                 <div className="p-4 text-center text-sm text-muted-foreground">
-                  Không tìm thấy sách phù hợp
+                  Không tìm thấy sản phẩm phù hợp
                 </div>
               )}
             </div>
@@ -192,8 +193,8 @@ export function Header() {
 
         <div className="flex items-center gap-4">
           <Link
-            href="/books"
-            title="Tất cả sách"
+            href="/products"
+            title="Tất cả sản phẩm"
             className="text-muted-foreground hover:text-primary"
           >
             <LayoutGrid size={22} />
@@ -264,16 +265,6 @@ export function Header() {
                     Quản lí tài khoản
                   </Link>
 
-                  {(user?.role === 'seller' || user?.role === 'admin') && (
-                    <Link
-                      href="/seller/dashboard"
-                      onClick={() => setShowAccountMenu(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-foreground hover:bg-muted"
-                    >
-                      <LayoutGrid size={16} />
-                      Kênh Người Bán
-                    </Link>
-                  )}
                   {user?.role === 'admin' && (
                     <Link
                       href="/admin"

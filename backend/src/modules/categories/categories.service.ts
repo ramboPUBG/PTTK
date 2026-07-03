@@ -6,7 +6,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Category, CategoryDocument } from './schemas/category.schema';
-import { Book, BookDocument } from '../books/schemas/book.schema';
+import { Product, ProductDocument } from '../products/schemas/product.schema';
 
 type CategoryLean = Omit<Category, 'createdAt' | 'updatedAt'> & {
   _id: Types.ObjectId;
@@ -32,7 +32,7 @@ type CategoryCount = {
 export class CategoriesService {
   constructor(
     @InjectModel(Category.name) private categoryModel: Model<CategoryDocument>,
-    @InjectModel(Book.name) private bookModel: Model<BookDocument>,
+    @InjectModel(Product.name) private productModel: Model<ProductDocument>,
   ) {}
 
   async findAll(activeOnly: boolean = true): Promise<CategoryWithCount[]> {
@@ -45,11 +45,11 @@ export class CategoriesService {
       .lean<CategoryLean[]>();
 
     const categoryIds = categories.map((cat) => new Types.ObjectId(cat._id.toString()));
-    const counts = await this.bookModel.aggregate<CategoryCount>([
+    const counts = await this.productModel.aggregate<CategoryCount>([
       {
         $match: {
           categoryId: { $in: categoryIds },
-          status: 'approved',
+          status: 'active',
         },
       },
       {
@@ -121,11 +121,11 @@ export class CategoriesService {
       .lean<CategoryLean[]>();
 
     const categoryIds = categories.map((cat) => new Types.ObjectId(cat._id.toString()));
-    const counts = await this.bookModel.aggregate<CategoryCount>([
+    const counts = await this.productModel.aggregate<CategoryCount>([
       {
         $match: {
           categoryId: { $in: categoryIds },
-          status: 'approved',
+          status: 'active',
         },
       },
       {
@@ -169,65 +169,45 @@ export class CategoriesService {
     return roots;
   }
 
-  // Seed default book categories
+  // Seed default categories
   async seed(): Promise<void> {
     const count = await this.categoryModel.countDocuments();
     if (count > 0) return;
 
     const categories = [
       {
-        name: 'Sách giáo khoa & Tham khảo',
-        slug: 'sach-giao-khoa',
-        icon: '📖',
+        name: 'Áo Nam',
+        slug: 'ao-nam',
+        icon: '👕',
         order: 1,
       },
       {
-        name: 'Tiểu thuyết & Văn học',
-        slug: 'tieu-thuyet-van-hoc',
-        icon: '📚',
+        name: 'Quần Nam',
+        slug: 'quan-nam',
+        icon: '👖',
         order: 2,
       },
-      { name: 'Sách thiếu nhi', slug: 'sach-thieu-nhi', icon: '🧒', order: 3 },
       {
-        name: 'Sách kỹ năng & Self-help',
-        slug: 'sach-ky-nang',
-        icon: '💡',
+        name: 'Áo Nữ',
+        slug: 'ao-nu',
+        icon: '👚',
+        order: 3,
+      },
+      {
+        name: 'Váy & Đầm',
+        slug: 'vay-dam',
+        icon: '👗',
         order: 4,
       },
       {
-        name: 'Sách kinh tế & Kinh doanh',
-        slug: 'sach-kinh-te',
-        icon: '📊',
+        name: 'Phụ kiện',
+        slug: 'phu-kien',
+        icon: '🎒',
         order: 5,
-      },
-      { name: 'Sách ngoại ngữ', slug: 'sach-ngoai-ngu', icon: '🌐', order: 6 },
-      {
-        name: 'Truyện tranh (Manga/Comic)',
-        slug: 'truyen-tranh',
-        icon: '🎨',
-        order: 7,
-      },
-      {
-        name: 'Sách khoa học & Công nghệ',
-        slug: 'sach-khoa-hoc',
-        icon: '🔬',
-        order: 8,
-      },
-      {
-        name: 'Sách lịch sử & Văn hóa',
-        slug: 'sach-lich-su',
-        icon: '🏛️',
-        order: 9,
-      },
-      {
-        name: 'Từ điển & Sách tra cứu',
-        slug: 'tu-dien',
-        icon: '📕',
-        order: 10,
       },
     ];
 
     await this.categoryModel.insertMany(categories);
-    console.log('✅ Seeded 10 book categories');
+    console.log('✅ Seeded categories');
   }
 }

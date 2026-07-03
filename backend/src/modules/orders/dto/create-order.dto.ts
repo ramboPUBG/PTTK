@@ -14,11 +14,19 @@ import { PaymentMethod } from '../schemas/order.schema';
 export class OrderItemDto {
   @IsString()
   @IsNotEmpty()
-  bookId: string;
+  productId: string;
 
   @IsString()
   @IsNotEmpty()
   title: string;
+
+  @IsString()
+  @IsNotEmpty()
+  size: string;
+
+  @IsString()
+  @IsNotEmpty()
+  color: string;
 
   @IsNumber()
   @Min(0)
@@ -47,30 +55,11 @@ export class ShippingAddressDto {
   address: string;
 }
 
-export class CreateOrderGroupDto {
-  @IsString()
-  @IsNotEmpty()
-  sellerId: string;
-
+export class CreateOrderDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
   items: OrderItemDto[];
-
-  @IsNumber()
-  @Min(0)
-  totalAmount: number;
-
-  @IsOptional()
-  @IsString()
-  voucherCode?: string;
-}
-
-export class CreateOrderDto {
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => CreateOrderGroupDto)
-  orderGroups: CreateOrderGroupDto[];
 
   @ValidateNested()
   @Type(() => ShippingAddressDto)
@@ -78,4 +67,12 @@ export class CreateOrderDto {
 
   @IsEnum(PaymentMethod)
   paymentMethod: PaymentMethod;
+  
+  @IsNumber()
+  @Min(0)
+  totalAmount: number;
+
+  @IsOptional()
+  @IsString()
+  voucherCode?: string;
 }

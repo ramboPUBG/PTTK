@@ -4,45 +4,104 @@ export interface Category {
   slug: string;
   description?: string;
   icon?: string;
-  count?: number; // Might not be returned by backend, but let's keep it optional
+  banner?: string;
+  gender?: string;
+  parentCategory?: string | Category;
+  count?: number;
 }
 
-export interface BookImage {
+export interface ProductImage {
   url: string;
   publicId?: string;
   isMain?: boolean;
 }
 
-export interface Book {
+export interface ProductVariant {
+  size: string;
+  color: string;
+  colorCode?: string;
+  stock: number;
+  sku?: string;
+  isActive?: boolean;
+}
+
+export interface Product {
   _id: string;
   title: string;
-  author: string;
-  sellerId: {
-    _id: string;
-    fullName?: string;
-    name?: string;
-    avatar?: string;
-  };
+  slug: string;
   categoryId: Category;
+  brand?: string;
+  brandId?: Brand | string;
+  gender?: string;
+  material?: string;
+  style?: string;
+  season?: string[];
   description?: string;
-  images: Array<string | BookImage>;
-  originalPrice: number;
+  images: Array<string | ProductImage>;
+  originalPrice?: number;
   sellingPrice: number;
-  quantity: number;
-  condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor' | 'worn';
-  status: string;
+  variants: ProductVariant[];
+  totalStock: number;
+  sold: number;
+  tags?: string[];
+  status: 'active' | 'inactive';
+  isActive: boolean;
+  isFeatured?: boolean;
+  isNewArrival?: boolean;
+  freeShipping?: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
-export function getBookImageUrl(book: Pick<Book, 'images'>, fallback = '') {
-  const image = book.images?.[0];
+export interface Brand {
+  _id: string;
+  name: string;
+  slug: string;
+  logo?: string;
+  description?: string;
+  country?: string;
+  isActive: boolean;
+}
+
+export interface Banner {
+  _id: string;
+  title: string;
+  imageUrl: string;
+  mobileImageUrl?: string;
+  link?: string;
+  position: number;
+  isActive: boolean;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface SizeMeasurement {
+  size: string;
+  chest?: string;
+  waist?: string;
+  hips?: string;
+  length?: string;
+  weight?: string;
+  height?: string;
+}
+
+export interface SizeGuide {
+  _id: string;
+  categoryId: string | Category;
+  chartType: 'top' | 'bottom' | 'shoes' | 'dress';
+  measurements: SizeMeasurement[];
+  imageUrl?: string;
+  isActive: boolean;
+}
+
+export function getProductImageUrl(product: Pick<Product, 'images'>, fallback = '') {
+  const image = product.images?.[0];
   if (!image) return fallback;
   return typeof image === 'string' ? image : image.url || fallback;
 }
 
-export interface PaginatedBooks {
-  data: Book[];
+export interface PaginatedProducts {
+  data: Product[];
   pagination: {
     page: number;
     limit: number;
