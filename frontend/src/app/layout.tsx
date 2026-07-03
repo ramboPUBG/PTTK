@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
+import { Toaster } from 'sonner';
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -10,7 +11,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "SachCu - Mua bán sách cũ",
+  title: "Sách cũ - Mua bán sách cũ",
   description: "Nền tảng mua bán sách cũ an toàn, tiện lợi với hàng ngàn đầu sách.",
 };
 
@@ -24,7 +25,10 @@ export default function RootLayout({
       lang="vi"
       className={`${beVietnamPro.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster position="top-center" richColors />
+      </body>
     </html>
   );
 }

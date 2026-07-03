@@ -11,6 +11,8 @@ import { BookFilterDto } from './dto/book-filter.dto';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
 import { PaginatedResult } from '../../common/dto/pagination.dto';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/schemas/notification.schema';
 
 type RegexFilter = {
   $regex: string;
@@ -41,7 +43,10 @@ type BookQuery = {
 
 @Injectable()
 export class BooksService {
-  constructor(@InjectModel(Book.name) private bookModel: Model<BookDocument>) {}
+  constructor(
+    @InjectModel(Book.name) private bookModel: Model<BookDocument>,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   async findAll(filterDto: BookFilterDto): Promise<PaginatedResult<Book>> {
     const {
@@ -166,7 +171,10 @@ export class BooksService {
     return createdBook.save();
   }
 
-  async findMyBooks(sellerId: string, filterDto: BookFilterDto): Promise<PaginatedResult<Book>> {
+  async findMyBooks(
+    sellerId: string,
+    filterDto: BookFilterDto,
+  ): Promise<PaginatedResult<Book>> {
     const { page = 1, limit = 20, q } = filterDto;
     const query: any = { sellerId: new Types.ObjectId(sellerId) };
 
@@ -190,10 +198,17 @@ export class BooksService {
     return new PaginatedResult(items, total, page, limit);
   }
 
-  async update(id: string, updateBookDto: UpdateBookDto, sellerId: string): Promise<Book> {
+  async update(
+    id: string,
+    updateBookDto: UpdateBookDto,
+    sellerId: string,
+  ): Promise<Book> {
+
     const book = await this.bookModel.findOne({ _id: id, sellerId });
     if (!book) {
-      throw new NotFoundException('Book not found or you do not have permission');
+      throw new NotFoundException(
+        'Book not found or you do not have permission',
+      );
     }
 
     // if (updateBookDto.title && updateBookDto.title !== book.title) {
@@ -213,12 +228,16 @@ export class BooksService {
   async remove(id: string, sellerId: string): Promise<void> {
     const book = await this.bookModel.findOne({ _id: id, sellerId });
     if (!book) {
-      throw new NotFoundException('Book not found or you do not have permission');
+      throw new NotFoundException(
+        'Book not found or you do not have permission',
+      );
     }
     await this.bookModel.findByIdAndDelete(id).exec();
   }
 
-  async findAllForAdmin(filterDto: BookFilterDto): Promise<PaginatedResult<Book>> {
+  async findAllForAdmin(
+    filterDto: BookFilterDto,
+  ): Promise<PaginatedResult<Book>> {
     const { page = 1, limit = 20, q, categoryId, sort } = filterDto;
     const query: any = {};
     if (filterDto.status) {
@@ -248,10 +267,34 @@ export class BooksService {
   }
 
   async updateStatus(id: string, status: BookStatus): Promise<Book> {
-    const book = await this.bookModel.findByIdAndUpdate(id, { status }, { new: true }).exec();
+    const book = await this.bookModel
+      .findByIdAndUpdate(id, { status }, { new: true })
+      .exec();
     if (!book) {
       throw new NotFoundException('Book not found');
     }
+    
+    // Notify seller
+    const statusText = status === BookStatus.APPROVED ? 'được duyệt' : 
+                       status === BookStatus.REJECTED ? 'bị từ chối' : 'được cập nhật';
+    await this.notificationsService.createNotification(
+      book.sellerId.toString(),
+      'Trạng thái sách',
+      `Sách "${book.title}" của bạn đã ${statusText}.`,
+      NotificationType.BOOK,
+      '/seller/books'
+    );
+    
     return book;
+  }
+
+  async getUniqueAuthors() {
+    const authors = await this.bookModel.distinct('author', { status: BookStatus.APPROVED }).exec();
+    return { success: true, data: authors.filter(Boolean) };
+  }
+
+  async getUniquePublishers() {
+    const publishers = await this.bookModel.distinct('publisher', { status: BookStatus.APPROVED }).exec();
+    return { success: true, data: publishers.filter(Boolean) };
   }
 }

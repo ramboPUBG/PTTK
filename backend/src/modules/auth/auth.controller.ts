@@ -18,6 +18,7 @@ import {
   ChangePasswordDto,
   GoogleAuthDto,
   RefreshTokenDto,
+  VerifyOtpDto,
 } from './dto';
 
 @Controller('auth')
@@ -63,6 +64,13 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
     const result = await this.authService.forgotPassword(dto);
+    return { success: true, ...result };
+  }
+
+  @Post('verify-otp')
+  @HttpCode(HttpStatus.OK)
+  async verifyOtp(@Body() dto: VerifyOtpDto) {
+    const result = await this.authService.verifyOtp(dto.email, dto.otp);
     return { success: true, ...result };
   }
 

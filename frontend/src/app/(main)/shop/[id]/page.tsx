@@ -36,6 +36,7 @@ export default function ShopPage() {
 
   const [seller, setSeller] = useState<SellerProfile | null>(null);
   const [books, setBooks] = useState<Book[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -43,13 +44,16 @@ export default function ShopPage() {
     const fetchShopData = async () => {
       try {
         setLoading(true);
-        // Fetch seller profile
-        const sellerRes = await api.get(`/users/sellers/${sellerId}`) as any;
-        setSeller(sellerRes.data);
+        // Fetch seller profile, books and reviews in parallel
+        const [sellerRes, booksRes, reviewsRes] = await Promise.all([
+          api.get(`/users/sellers/${sellerId}`),
+          api.get(`/books/search?sellerId=${sellerId}&limit=20`),
+          api.get(`/reviews/seller/${sellerId}`)
+        ]) as any;
 
-        // Fetch seller's books
-        const booksRes = await api.get(`/books/search?sellerId=${sellerId}&limit=20`) as any;
+        setSeller(sellerRes.data);
         setBooks(booksRes.data || []);
+        setReviews(reviewsRes.data || []);
       } catch (err: any) {
         setError(err.response?.data?.message || "Không tìm thấy thông tin shop");
       } finally {
@@ -61,6 +65,11 @@ export default function ShopPage() {
       fetchShopData();
     }
   }, [sellerId]);
+
+  const totalReviews = reviews.length;
+  const avgRating = totalReviews > 0
+    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
+    : "Chưa có";
 
   if (loading) {
     return (
@@ -132,7 +141,11 @@ export default function ShopPage() {
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Star size={16} className="text-yellow-500" />
-                <span>Đánh giá: <strong className="text-foreground">4.8 / 5</strong></span>
+                <span>
+                  Đánh giá: <strong className="text-foreground">
+                    {avgRating} {totalReviews > 0 ? "/ 5" : ""} ({totalReviews} đánh giá)
+                  </strong>
+                </span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <CalendarDays size={16} className="text-primary/70" />

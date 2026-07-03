@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
 
 export type WithdrawalDocument = Withdrawal & Document;
 
@@ -25,7 +25,7 @@ export class BankInfo {
 export class Withdrawal {
   _id: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true })
   sellerId: Types.ObjectId;
 
   @Prop({ required: true, min: 1000 })

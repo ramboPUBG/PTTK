@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
 
 export type BookDocument = Book & Document;
 
@@ -34,10 +34,10 @@ export class BookImage {
 export class Book {
   _id: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true })
   sellerId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Category', required: true, index: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true, index: true })
   categoryId: Types.ObjectId;
 
   // Book info
@@ -69,7 +69,7 @@ export class Book {
   @Prop({ required: true })
   sellingPrice: number;
 
-  @Prop({ default: 1 })
+  @Prop({ default: 100 })
   quantity: number;
 
   // Condition
@@ -93,7 +93,7 @@ export class Book {
   @Prop()
   rejectionReason: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'User' })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User' })
   approvedBy: Types.ObjectId;
 
   @Prop()

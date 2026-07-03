@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Book as BookIcon, Edit, Trash2, Plus, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
 import api from "@/services/api";
 import { Button } from "@/components/ui/Button";
 import { Book, getBookImageUrl } from "@/types";
@@ -33,9 +34,9 @@ export default function SellerBooksPage() {
     try {
       await api.delete(`/books/${id}`);
       setBooks(books.filter(b => b._id !== id));
+      toast.success("Xóa sách thành công!");
     } catch (error) {
-      console.error("Lỗi khi xóa sách:", error);
-      alert("Không thể xóa sách, vui lòng thử lại.");
+      toast.error("Không thể xóa sách, vui lòng thử lại.");
     }
   };
 
@@ -102,12 +103,16 @@ export default function SellerBooksPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      {book.status === 'APPROVED' ? (
+                      {book.status === 'approved' ? (
                         <span className="bg-green-100 text-green-700 px-2.5 py-1 rounded-full text-xs font-semibold">Đã duyệt</span>
-                      ) : book.status === 'PENDING' ? (
+                      ) : book.status === 'pending' ? (
                         <span className="bg-yellow-100 text-yellow-700 px-2.5 py-1 rounded-full text-xs font-semibold">Chờ duyệt</span>
-                      ) : (
+                      ) : book.status === 'rejected' ? (
                         <span className="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-xs font-semibold">Từ chối</span>
+                      ) : book.status === 'hidden' ? (
+                        <span className="bg-gray-100 text-gray-700 px-2.5 py-1 rounded-full text-xs font-semibold">Đã ẩn</span>
+                      ) : (
+                        <span className="bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full text-xs font-semibold">Đã bán</span>
                       )}
                     </td>
                     <td className="px-6 py-4">

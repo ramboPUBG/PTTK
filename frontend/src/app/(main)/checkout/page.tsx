@@ -20,6 +20,17 @@ interface CheckoutSeller {
   sellerId: string;
   sellerName: string;
   items: CheckoutItem[];
+  voucherCode?: string;
+  discountAmount?: number;
+}
+
+interface Voucher {
+  _id: string;
+  code: string;
+  description: string;
+  discountType: "percent" | "fixed";
+  discountValue: number;
+  minOrderValue: number;
 }
 
 function getErrorMessage(err: unknown, fallback: string) {
@@ -42,6 +53,7 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [error, setError] = useState("");
+  const [shopVouchers, setShopVouchers] = useState<Record<string, Voucher[]>>({});
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -51,7 +63,20 @@ export default function CheckoutPage() {
     }
     const session = localStorage.getItem("checkout_session");
     if (session) {
-      setCheckoutData(JSON.parse(session));
+      const parsedSession = JSON.parse(session);
+      setCheckoutData(parsedSession);
+      
+      // Fetch vouchers for each seller
+      parsedSession.forEach(async (seller: CheckoutSeller) => {
+        try {
+          const res = await api.get(`/vouchers/shop/${seller.sellerId}`) as any;
+          if (res && res.length > 0) {
+            setShopVouchers(prev => ({ ...prev, [seller.sellerId]: res }));
+          }
+        } catch (error) {
+          // ignore
+        }
+      });
     } else {
       router.push("/cart");
     }
@@ -61,12 +86,51 @@ export default function CheckoutPage() {
 
   let totalItems = 0;
   let totalPrice = 0;
+  let totalDiscount = 0;
+  
   checkoutData.forEach(seller => {
     seller.items.forEach((item) => {
       totalItems += item.quantity;
       totalPrice += item.price * item.quantity;
     });
+    if (seller.discountAmount) {
+      totalDiscount += seller.discountAmount;
+    }
   });
+
+  const handleVoucherChange = (index: number, code: string) => {
+    const newData = [...checkoutData];
+    newData[index].voucherCode = code.toUpperCase();
+    setCheckoutData(newData);
+  };
+
+  const applyVoucher = async (index: number) => {
+    const seller = checkoutData[index];
+    if (!seller.voucherCode) return;
+    
+    let sellerTotal = 0;
+    seller.items.forEach(i => sellerTotal += (i.price * i.quantity));
+
+    try {
+      const res = await api.post("/vouchers/validate", {
+        code: seller.voucherCode,
+        orderValue: sellerTotal,
+        sellerId: seller.sellerId
+      }) as any;
+
+      if (res && res.valid) {
+        const newData = [...checkoutData];
+        newData[index].discountAmount = res.discountAmount;
+        setCheckoutData(newData);
+        alert(`Áp dụng mã thành công! Bạn được giảm ${formatPrice(res.discountAmount)}`);
+      }
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Mã không hợp lệ hoặc đã hết hạn");
+      const newData = [...checkoutData];
+      newData[index].discountAmount = 0;
+      setCheckoutData(newData);
+    }
+  };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +158,8 @@ export default function CheckoutPage() {
         return {
           sellerId: seller.sellerId,
           items,
-          totalAmount: sellerTotal
+          totalAmount: sellerTotal,
+          voucherCode: seller.voucherCode || undefined
         };
       });
 
@@ -114,7 +179,7 @@ export default function CheckoutPage() {
         return;
       }
       
-      router.push(`/checkout/success?method=${paymentMethod}&amount=${totalPrice}`);
+      router.push(`/checkout/success?method=${paymentMethod}&amount=${totalPrice - totalDiscount}`);
 
     } catch (err: unknown) {
       console.error(err);
@@ -187,7 +252,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* RIGHT: Order Summary */}
-          <div className="w-full lg:w-4/12">
+          <div className="w-full lg:w-5/12">
             <div className="bg-white p-6 rounded-2xl border border-border sticky top-24">
               <h2 className="text-lg font-bold text-foreground mb-4">Thông tin đơn hàng</h2>
               
@@ -216,6 +281,55 @@ export default function CheckoutPage() {
                         </div>
                       ))}
                     </div>
+                    
+                    <div className="mt-4 flex gap-2">
+                      <input 
+                        type="text" 
+                        placeholder="Mã giảm giá shop" 
+                        className="flex-1 h-9 px-3 text-sm border border-border rounded-lg uppercase"
+                        value={seller.voucherCode || ''}
+                        onChange={(e) => handleVoucherChange(idx, e.target.value)}
+                      />
+                      <button 
+                        id={`apply-btn-${idx}`}
+                        type="button" 
+                        onClick={() => applyVoucher(idx)}
+                        className="px-4 h-9 text-sm bg-primary/10 text-primary rounded-lg font-medium hover:bg-primary/20 transition-colors"
+                      >
+                        Áp dụng
+                      </button>
+                    </div>
+
+                    {shopVouchers[seller.sellerId] && shopVouchers[seller.sellerId].length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {shopVouchers[seller.sellerId].map(v => (
+                          <div 
+                            key={v._id} 
+                            onClick={() => {
+                              handleVoucherChange(idx, v.code);
+                              // Trigger apply next tick
+                              setTimeout(() => {
+                                const btn = document.getElementById(`apply-btn-${idx}`);
+                                if (btn) btn.click();
+                              }, 100);
+                            }}
+                            className="text-xs bg-orange-50 border border-orange-200 text-orange-700 px-2 py-1.5 rounded cursor-pointer hover:bg-orange-100 flex items-center gap-1 transition-colors"
+                            title={v.description}
+                          >
+                            <span className="font-bold">{v.code}</span>
+                            <span className="opacity-80 border-l border-orange-300 pl-1 ml-1 text-[10px]">
+                              {v.discountType === 'percent' ? `-${v.discountValue}%` : `-${v.discountValue / 1000}k`}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {seller.discountAmount ? (
+                      <div className="mt-2 text-sm text-green-600 font-medium">
+                        Đã giảm: {formatPrice(seller.discountAmount)}
+                      </div>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -225,6 +339,12 @@ export default function CheckoutPage() {
                   <span className="text-muted-foreground">Tạm tính ({totalItems} sp)</span>
                   <span className="font-medium">{formatPrice(totalPrice)}</span>
                 </div>
+                {totalDiscount > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Giảm giá</span>
+                    <span className="font-medium text-green-600">-{formatPrice(totalDiscount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Phí vận chuyển</span>
                   <span className="font-medium text-green-600">Miễn phí</span>
@@ -233,7 +353,7 @@ export default function CheckoutPage() {
 
               <div className="flex justify-between items-end mb-6 pt-4 border-t border-border">
                 <span className="font-bold text-foreground">Tổng cộng</span>
-                <span className="text-2xl font-bold text-primary">{formatPrice(totalPrice)}</span>
+                <span className="text-2xl font-bold text-primary">{formatPrice(totalPrice - totalDiscount)}</span>
               </div>
 
               <Button type="submit" size="lg" className="w-full" disabled={loading}>

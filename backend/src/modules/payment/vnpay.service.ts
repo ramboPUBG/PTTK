@@ -32,7 +32,7 @@ export class VnpayService {
       vnp_CurrCode: 'VND',
       vnp_IpAddr: ipAddress || '127.0.0.1',
       vnp_Locale: 'vn',
-      vnp_OrderInfo: `Thanh toan don hang tren SachCu`,
+      vnp_OrderInfo: `Thanh toan don hang tren Sách cũ`,
       vnp_OrderType: 'other',
       vnp_ReturnUrl: this.vnp_ReturnUrl,
       vnp_TxnRef: txnRef,

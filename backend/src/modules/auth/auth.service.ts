@@ -41,12 +41,15 @@ type GoogleTokenPayload = {
   picture: string;
 };
 
+import { MailService } from '../mail/mail.service';
+
 @Injectable()
 export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
     private configService: ConfigService,
+    private mailService: MailService,
   ) {}
 
   // ========== REGISTER ==========
@@ -211,7 +214,7 @@ export class AuthService {
 
     // Generate 6-digit OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const expires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const expires = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
 
     await this.usersService.setResetPasswordOtp(
       user._id.toString(),
@@ -219,10 +222,32 @@ export class AuthService {
       expires,
     );
 
-    // TODO: Send OTP via email using Nodemailer
+    // Send OTP via email using Nodemailer
+    await this.mailService.sendPasswordResetOtp(user.email, otp);
     console.log(`[DEV] OTP for ${dto.email}: ${otp}`);
 
     return { message: 'Nếu email tồn tại, OTP đã được gửi' };
+  }
+
+  // ========== VERIFY OTP ==========
+
+  async verifyOtp(email: string, otp: string) {
+    const user = await this.usersService.findByResetOtp(email);
+
+    if (!user || !user.resetPasswordOtp || !user.resetPasswordExpires) {
+      throw new BadRequestException('OTP không hợp lệ hoặc đã hết hạn');
+    }
+
+    if (new Date() > user.resetPasswordExpires) {
+      throw new BadRequestException('OTP đã hết hạn');
+    }
+
+    const isOtpValid = await bcrypt.compare(otp, user.resetPasswordOtp);
+    if (!isOtpValid) {
+      throw new BadRequestException('OTP không đúng');
+    }
+
+    return { valid: true, message: 'OTP hợp lệ' };
   }
 
   // ========== RESET PASSWORD ==========

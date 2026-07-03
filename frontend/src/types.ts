@@ -28,6 +28,7 @@ export interface Book {
   images: Array<string | BookImage>;
   originalPrice: number;
   sellingPrice: number;
+  quantity: number;
   condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor' | 'worn';
   status: string;
   createdAt: string;

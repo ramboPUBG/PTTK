@@ -22,6 +22,19 @@ import { BookStatus } from './schemas/book.schema';
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
 
+
+
+
+  @Get('authors')
+  async getAuthors() {
+    return this.booksService.getUniqueAuthors();
+  }
+
+  @Get('publishers')
+  async getPublishers() {
+    return this.booksService.getUniquePublishers();
+  }
+
   @Get('search')
   async search(@Query() filterDto: BookFilterDto) {
     const result = await this.booksService.findAll({
@@ -63,7 +76,11 @@ export class BooksController {
     @Body('status') status: BookStatus,
   ) {
     const book = await this.booksService.updateStatus(id, status);
-    return { success: true, data: book, message: 'Cập nhật trạng thái thành công' };
+    return {
+      success: true,
+      data: book,
+      message: 'Cập nhật trạng thái thành công',
+    };
   }
 
   @Get(':id')
@@ -96,10 +113,7 @@ export class BooksController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard)
-  async remove(
-    @Param('id') id: string,
-    @CurrentUser('_id') userId: string,
-  ) {
+  async remove(@Param('id') id: string, @CurrentUser('_id') userId: string) {
     await this.booksService.remove(id, userId);
     return { success: true, message: 'Book deleted successfully' };
   }

@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
 
 export type OrderDocument = Order & Document;
 
@@ -25,7 +25,7 @@ export enum OrderStatus {
 
 @Schema({ _id: false })
 export class OrderItem {
-  @Prop({ type: Types.ObjectId, ref: 'Book', required: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Book', required: true })
   bookId: Types.ObjectId;
 
   @Prop({ required: true })
@@ -57,10 +57,10 @@ export class ShippingAddress {
 export class Order {
   _id: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true })
   buyerId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true })
   sellerId: Types.ObjectId;
 
   @Prop({ type: [OrderItem], required: true })
@@ -83,6 +83,12 @@ export class Order {
 
   @Prop({ default: 0 })
   platformFee: number;
+
+  @Prop({ required: false })
+  voucherCode?: string;
+
+  @Prop({ default: 0 })
+  discountAmount: number;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);

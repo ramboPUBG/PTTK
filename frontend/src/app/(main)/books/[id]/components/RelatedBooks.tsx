@@ -34,6 +34,7 @@ export function RelatedBooks({ categoryId, currentBookId }: { categoryId: string
             price={book.sellingPrice}
             originalPrice={book.originalPrice}
             condition={book.condition}
+            quantity={book.quantity}
             imageUrl={getBookImageUrl(book)}
             sellerName={book.sellerId?.fullName || book.sellerId?.name || ''}
           />

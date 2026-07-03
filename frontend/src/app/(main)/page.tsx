@@ -118,6 +118,7 @@ export default function HomePage() {
                   price={book.sellingPrice}
                   originalPrice={book.originalPrice}
                   condition={book.condition}
+                  quantity={book.quantity}
                   imageUrl={getBookImageUrl(book, 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&q=80')}
                   sellerName={book.sellerId?.fullName || book.sellerId?.name || 'Người bán'}
                 />

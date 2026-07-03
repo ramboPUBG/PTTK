@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import api from "@/services/api";
 import axios from "axios";
@@ -175,7 +176,7 @@ export default function UploadBookPage() {
     } catch (err: unknown) {
       const errMsg = getErrorMessage(err, "Có lỗi xảy ra khi đăng bán sách");
       setError(errMsg);
-      alert("LỖI: " + errMsg);
+      toast.error(errMsg);
     } finally {
       setLoading(false);
     }

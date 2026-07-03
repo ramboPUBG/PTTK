@@ -37,6 +37,14 @@ export class ForgotPasswordDto {
   email: string;
 }
 
+export class VerifyOtpDto {
+  @IsEmail({}, { message: 'Email không hợp lệ' })
+  email: string;
+
+  @IsString()
+  otp: string;
+}
+
 export class ResetPasswordDto {
   @IsEmail({}, { message: 'Email không hợp lệ' })
   email: string;

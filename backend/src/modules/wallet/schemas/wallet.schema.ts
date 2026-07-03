@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
 
 export type WalletDocument = Wallet & Document;
 
@@ -7,7 +7,7 @@ export type WalletDocument = Wallet & Document;
 export class Wallet {
   _id: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, unique: true, index: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true, index: true })
   userId: Types.ObjectId;
 
   @Prop({ required: true, default: 0, min: 0 })

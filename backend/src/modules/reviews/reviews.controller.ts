@@ -62,4 +62,13 @@ export class ReviewsController {
       data: reviews,
     };
   }
+
+  @Get('seller/:sellerId')
+  async getPublicSellerReviews(@Param('sellerId') sellerId: string) {
+    const reviews = await this.reviewsService.getSellerReviews(sellerId);
+    return {
+      success: true,
+      data: reviews,
+    };
+  }
 }

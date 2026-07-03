@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import mongoose, { Document, Types } from 'mongoose';
 
 export type ConversationDocument = Conversation & Document;
 
@@ -7,7 +7,7 @@ export type ConversationDocument = Conversation & Document;
 export class Conversation {
   _id: Types.ObjectId;
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], required: true })
+  @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], required: true })
   participants: Types.ObjectId[];
 
   @Prop()

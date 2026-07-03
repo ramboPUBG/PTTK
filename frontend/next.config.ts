@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: true,
     remotePatterns: [
       {
+        protocol: "http",
+        hostname: "localhost",
+      },
+      {
+        protocol: "https",
+        hostname: "placehold.co",
+      },
+      {
         protocol: "https",
         hostname: "api.dicebear.com",
       },
